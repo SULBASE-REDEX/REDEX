@@ -11,10 +11,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CartProvider } from "@/lib/cart";
 import { fetchStorefrontContact } from "@/lib/directus";
 import { StorefrontProvider } from "@/lib/storefront";
 import { WhatsAppButton } from "@/components/wefa/StoreLinks";
+import { WhatsappProductProvider } from "@/lib/whatsapp-product";
 
 function NotFoundComponent() {
   return (
@@ -81,14 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "REDEX – Sistemas de agua para obra" },
+      { title: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
       {
         name: "description",
         content:
           "REDEX provee tubería y accesorios de PP-R para instalaciones de agua en obra.",
       },
       { name: "author", content: "REDEX" },
-      { property: "og:title", content: "REDEX – Sistemas de agua para obra" },
+      { property: "og:title", content: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
       {
         property: "og:description",
         content: "Tubería y accesorios de PP-R para instalaciones de agua en obra.",
@@ -98,16 +98,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       {
+        rel: "preload",
+        href: "/fonts/outfit-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap",
-      },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "144x144" },
       { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
   }),
@@ -140,10 +142,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <StorefrontProvider value={contact}>
-        <CartProvider>
+        <WhatsappProductProvider>
           <Outlet />
           <WhatsAppButton href={contact.whatsappHref} />
-        </CartProvider>
+        </WhatsappProductProvider>
       </StorefrontProvider>
     </QueryClientProvider>
   );

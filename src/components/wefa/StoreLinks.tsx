@@ -1,7 +1,10 @@
-import type { ComponentType } from "react";
-import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { useEffect, useState, type ComponentType } from "react";
+import { Facebook, Instagram, Linkedin, Twitter, X, Youtube } from "lucide-react";
 
+import logoRedex from "@/assets/logo-redex.webp";
 import type { StoreSocialLink } from "@/lib/directus";
+import { whatsappConsultPath } from "@/lib/whatsapp-message";
+import { useWhatsappProductName } from "@/lib/whatsapp-product";
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   instagram: Instagram,
@@ -53,7 +56,7 @@ export function SocialIcons({ links }: { links: StoreSocialLink[] }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={link.label}
-            className="text-primary"
+            className="text-primary-ink"
           >
             {Icon ? <Icon className="h-5 w-5" /> : <span className="text-sm">{link.label}</span>}
           </a>
@@ -64,16 +67,62 @@ export function SocialIcons({ links }: { links: StoreSocialLink[] }) {
 }
 
 export function WhatsAppButton({ href }: { href: string | null }) {
-  if (!href) return null;
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const product = useWhatsappProductName();
+  const chatHref = href ? whatsappConsultPath(product ?? "consulta general") : null;
+
+  if (!chatHref) return null;
+
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="WhatsApp"
-      className="wa-pulse fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105"
-    >
-      <WhatsAppIcon className="h-8 w-8" />
-    </a>
+    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+      {open ? (
+        <div className="wa-pop w-[min(100vw-2.5rem,22rem)] rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/5">
+          <div className="flex items-center gap-3">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#25D366] bg-white">
+              <img src={logoRedex} alt="" className="w-[88%] object-contain" loading="lazy" decoding="async" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-neutral-500">Bienvenido a REDEX</p>
+              <p className="text-lg font-semibold leading-tight text-neutral-900">
+                Especialista Comercial
+              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-sm text-neutral-600">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#25D366]" aria-hidden="true" />
+                  Online
+                </p>
+                <a
+                  href={chatHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-[#25D366] px-3 py-1 text-sm font-medium text-[#128C7E] transition-colors hover:bg-[#25D366]/10"
+                >
+                  Whatsapp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        aria-label={open ? "Cerrar WhatsApp" : "Abrir WhatsApp"}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={`flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ${open ? "" : "wa-pulse"}`}
+      >
+        {open ? <X className="h-7 w-7" strokeWidth={2.5} /> : <WhatsAppIcon className="h-8 w-8" />}
+      </button>
+    </div>
   );
 }

@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DownloadsRouteImport } from './routes/downloads'
+import { Route as PoliticaDePrivacidadRouteImport } from './routes/politica-de-privacidad'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
@@ -29,6 +31,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -42,6 +49,11 @@ const ContactRoute = ContactRouteImport.update({
 const DownloadsRoute = DownloadsRouteImport.update({
   id: '/downloads',
   path: '/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDePrivacidadRoute = PoliticaDePrivacidadRouteImport.update({
+  id: '/politica-de-privacidad',
+  path: '/politica-de-privacidad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -68,9 +80,11 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/applications': typeof ApplicationsRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/downloads': typeof DownloadsRoute
+  '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/products': typeof ProductsRouteWithChildren
   '/solutions': typeof SolutionsRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -79,9 +93,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/applications': typeof ApplicationsRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/downloads': typeof DownloadsRoute
+  '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/solutions': typeof SolutionsRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/products': typeof ProductsIndexRoute
@@ -90,9 +106,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/applications': typeof ApplicationsRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/downloads': typeof DownloadsRoute
+  '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/products': typeof ProductsRouteWithChildren
   '/solutions': typeof SolutionsRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -103,9 +121,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/applications'
     | '/cart'
     | '/contact'
     | '/downloads'
+    | '/politica-de-privacidad'
     | '/products'
     | '/solutions'
     | '/products/$slug'
@@ -114,9 +134,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/applications'
     | '/cart'
     | '/contact'
     | '/downloads'
+    | '/politica-de-privacidad'
     | '/solutions'
     | '/products/$slug'
     | '/products'
@@ -124,9 +146,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/applications'
     | '/cart'
     | '/contact'
     | '/downloads'
+    | '/politica-de-privacidad'
     | '/products'
     | '/solutions'
     | '/products/$slug'
@@ -136,9 +160,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  ApplicationsRoute: typeof ApplicationsRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   DownloadsRoute: typeof DownloadsRoute
+  PoliticaDePrivacidadRoute: typeof PoliticaDePrivacidadRoute
   ProductsRoute: typeof ProductsRouteWithChildren
   SolutionsRoute: typeof SolutionsRoute
 }
@@ -157,6 +183,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -178,6 +211,13 @@ declare module '@tanstack/react-router' {
       path: '/downloads'
       fullPath: '/downloads'
       preLoaderRoute: typeof DownloadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-de-privacidad': {
+      id: '/politica-de-privacidad'
+      path: '/politica-de-privacidad'
+      fullPath: '/politica-de-privacidad'
+      preLoaderRoute: typeof PoliticaDePrivacidadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -228,9 +268,11 @@ const ProductsRouteWithChildren = ProductsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  ApplicationsRoute: ApplicationsRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   DownloadsRoute: DownloadsRoute,
+  PoliticaDePrivacidadRoute: PoliticaDePrivacidadRoute,
   ProductsRoute: ProductsRouteWithChildren,
   SolutionsRoute: SolutionsRoute,
 }

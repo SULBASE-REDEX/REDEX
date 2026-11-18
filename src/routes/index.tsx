@@ -1,28 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gauge, Hourglass, ShieldCheck, Truck, Wrench } from "lucide-react";
 
 import { Header } from "@/components/wefa/Header";
+import { useStorefront } from "@/lib/storefront";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Footer } from "@/components/wefa/Footer";
 import { RiseIn, riseStagger } from "@/components/wefa/RiseIn";
+import { SlideFromRight } from "@/components/wefa/SlideFromRight";
 import { WelcomeVideo } from "@/components/wefa/WelcomeVideo";
-import { useStorefront } from "@/lib/storefront";
-import heroImg from "@/assets/hero-bathroom.jpg";
-import residentialImg from "@/assets/residential.jpg";
-import commercialImg from "@/assets/commercial.jpg";
-import hospitalityImg from "@/assets/hospitality.jpg";
-import healthcareImg from "@/assets/healthcare.jpg";
-import serviceAdvisoryImg from "@/assets/service-advisory.webp";
+import { loadCatalog } from "@/lib/catalog";
+import { whatsappConsultPath } from "@/lib/whatsapp-message";
+import { productImageUrl, type Product } from "@/lib/directus";
+import heroImg from "@/assets/hero-pipes.jpg";
+import fusionImg from "@/assets/termofusion-obra.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "REDEX – Sistemas de agua para obra" },
+      { title: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
       {
         name: "description",
         content:
           "REDEX provee tubería y accesorios de PP-R para instalaciones de agua en edificaciones.",
       },
-      { property: "og:title", content: "REDEX – Sistemas de agua para obra" },
+      { property: "og:title", content: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
       {
         property: "og:description",
         content:
@@ -33,13 +39,108 @@ export const Route = createFileRoute("/")({
     ],
   }),
   component: Index,
+  loader: () => loadCatalog(),
 });
 
-const segments = [
-  { title: "Residencial", img: residentialImg },
-  { title: "Comercial", img: commercialImg },
-  { title: "Hotelería", img: hospitalityImg },
-  { title: "Salud", img: healthcareImg },
+const advantages = [
+  {
+    title: "Resistencia Térmica y Mecánica",
+    body: "Soportan presiones nominales de 25 bares (PN25) y variaciones de temperatura sin deformarse.",
+  },
+  {
+    title: "Inocuidad y Sanidad",
+    body: "Material libre de toxinas, libre de sarro, ideal para transporte de agua potable según normativas de salud.",
+  },
+  {
+    title: "Ahorro en Mantenimiento",
+    body: "Elimina el uso de pegamentos, roscados débiles o soldaduras metálicas propensas a corrosión.",
+  },
+  {
+    title: "Compatibilidad Estándar",
+    body: "Diseñado para fusionarse perfectamente con las termofusoras y dados estándar del mercado.",
+  },
+];
+
+const cardButton =
+  "mt-5 inline-flex items-center gap-2 self-start rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground";
+
+const promises = [
+  {
+    icon: Truck,
+    title: "Entrega a nivel nacional",
+    body: "Tubería y accesorios PN25 llegan a tu obra en cualquier ciudad del Ecuador.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Fusión perfecta, cero fugas",
+    body: "Máxima resistencia para redes de agua fría, agua caliente e instalaciones industriales.",
+  },
+  {
+    icon: Wrench,
+    title: "Asesoría hasta la fusión en obra",
+    body: "Acompañamiento técnico en cada proyecto, desde la elección de la medida hasta la unión en sitio.",
+  },
+];
+
+const featuredCategories: {
+  title: string;
+  body: string;
+  button: string;
+  categoria: "tuberia" | "conexiones" | "accesorios-roscados" | "llaves" | null;
+  pick: (product: Product) => boolean;
+}[] = [
+  {
+    title: "Tuberías de Termofusión PN25",
+    body: "Tuberías de alta resistencia para conducción de agua fría y caliente a alta presión.",
+    button: "Ver Tuberías",
+    categoria: "tuberia",
+    pick: (product) => product.category?.slug === "tuberia",
+  },
+  {
+    title: "Accesorios y Conexiones PPR / Termofusión",
+    body: "Codos (90° y 45°), tees, uniones, reducciones y tapones diseñados para acople térmico perfecto.",
+    button: "Ver Conexiones",
+    categoria: "conexiones",
+    pick: (product) =>
+      product.category?.slug === "conexiones" && !/rosca/i.test(product.name),
+  },
+  {
+    title: "Accesorios con Inserto Metálico (Roscados)",
+    body: "Uniones, codos y tees con rosca macho/hembra en latón de alta calidad para transición a grifería y equipos.",
+    button: "Ver Accesorios Roscados",
+    categoria: "accesorios-roscados",
+    pick: (product) => product.category?.slug === "accesorios-roscados",
+  },
+  {
+    title: "Válvulas y Llaves de Paso de Termofusión",
+    body: "Válvulas de empotrar, esféricas y de paso corrido integrables directamente al sistema termofusionado.",
+    button: "Ver Válvulas",
+    categoria: "llaves",
+    pick: (product) => product.category?.slug === "llaves",
+  },
+];
+
+const stats = [
+  {
+    icon: Gauge,
+    title: "PN25 (2.5 MPa)",
+    body: "Diseñado para soportar altas presiones y exigencias térmicas.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Cero Fugas",
+    body: "Tecnología de fusión molecular homogénea e inalterable.",
+  },
+  {
+    icon: Truck,
+    title: "Atención a Nivel Nacional",
+    body: "Despacho continuo a proyectos, ferreterías y constructoras en todo el país.",
+  },
+  {
+    icon: Hourglass,
+    title: "Larga Vida Útil",
+    body: "Materiales de alta durabilidad resistentes a la corrosión y sarro.",
+  },
 ];
 
 function PillLink({
@@ -47,18 +148,20 @@ function PillLink({
   to,
   href,
   variant = "solid",
+  external = false,
 }: {
   children: string;
   to?: "/products" | "/about" | "/contact" | "/solutions" | "/downloads" | "/";
   href?: string;
   variant?: "solid" | "outline";
+  external?: boolean;
 }) {
   const base =
-    "inline-flex items-center gap-2.5 rounded-full px-7 py-3 text-[0.95rem] font-medium transition-colors";
+    "inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3 text-center text-[0.95rem] font-medium transition-colors";
   const styles =
     variant === "solid"
       ? "bg-primary text-primary-foreground hover:bg-primary-dark"
-      : "border border-primary text-primary hover:bg-primary hover:text-primary-foreground";
+      : "border border-primary text-primary-ink hover:bg-primary hover:text-primary-foreground";
   const className = `${base} ${styles}`;
   const content = (
     <>
@@ -74,129 +177,242 @@ function PillLink({
     );
   }
   return (
-    <a href={href} className={className}>
+    <a
+      href={href}
+      className={className}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {content}
     </a>
   );
 }
 
 function Index() {
-  const { tagline } = useStorefront();
-  const line = tagline || "Sistemas de agua para obra";
+  const line = "Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance";
+  const { products } = Route.useLoaderData();
+  const { whatsappHref, faqs } = useStorefront();
+  const quoteHref = whatsappHref ? whatsappConsultPath("tubería y accesorios PN25") : null;
+  const volumeHref = whatsappHref ? whatsappConsultPath("lista de precios por volumen") : null;
   return (
     <div id="top" className="min-h-screen bg-background">
       <Header />
 
       {/* Hero */}
-      <section className="relative flex min-h-[86vh] items-center justify-center overflow-hidden">
+      <section className="relative flex min-h-[78vh] items-center justify-center overflow-hidden bg-background">
         <img
           src={heroImg}
-          alt="Baño moderno con vista a la ciudad"
+          alt="Tuberías y accesorios de termofusión PN25"
           width={1920}
-          height={1088}
-          className="absolute inset-0 h-full w-full object-cover"
+          height={652}
+          className="absolute inset-0 h-full w-full object-cover object-center sm:object-contain"
         />
-        <div className="absolute inset-0 bg-background/10" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-background via-background/75 to-transparent sm:h-44" />
         <div className="relative px-5 text-center">
-          <p className="hero-rise eyebrow mb-5 inline-block bg-primary px-3 py-1 text-primary-foreground">
-            REDEX
-          </p>
-          <h1 className="hero-rise hero-rise-delay text-4xl font-bold uppercase leading-[1.05] tracking-tight sm:text-6xl lg:text-[5.5rem]">
+          <h1 className="hero-rise mx-auto max-w-4xl text-xl font-bold uppercase leading-snug tracking-tight sm:text-3xl lg:text-4xl">
             <span className="bg-primary px-4 py-1 text-primary-foreground">
               {line}
             </span>
           </h1>
         </div>
       </section>
+      <section className="overflow-x-clip bg-background" aria-label="Entrega, garantía y asesoría">
+        <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:px-10 lg:py-20">
+          <div>
+            <RiseIn>
+              <p className="text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-primary">
+                Cómo trabajamos
+              </p>
+              <h2 className="mt-4 max-w-xl text-[2.35rem] font-semibold leading-[1.08] text-[#193454] sm:text-5xl">
+                De la entrega
+                <br />
+                a la fusión en obra.
+              </h2>
+            </RiseIn>
+            <ul className="mt-10 space-y-8">
+              {promises.map((item, i) => (
+                <RiseIn key={item.title} as="li" delay={riseStagger(i + 1)} className="flex gap-4">
+                  <item.icon
+                    className="mt-0.5 h-7 w-7 shrink-0 text-primary"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 className="text-sm font-semibold uppercase tracking-[0.06em] text-[#193454]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 max-w-xl text-[0.98rem] leading-relaxed text-muted-foreground">
+                      {item.body}
+                    </p>
+                  </div>
+                </RiseIn>
+              ))}
+            </ul>
+            <RiseIn
+              delay={riseStagger(promises.length + 1)}
+              className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
+            >
+              <PillLink to="/products">Ver Catálogo PN25</PillLink>
+              {quoteHref ? (
+                <PillLink href={quoteHref} variant="outline" external>
+                  Solicitar Cotización
+                </PillLink>
+              ) : (
+                <PillLink to="/contact" variant="outline">
+                  Solicitar Cotización
+                </PillLink>
+              )}
+            </RiseIn>
+          </div>
+          <div className="flex items-center justify-center">
+            <SlideFromRight className="max-w-xl">
+              <img
+                src={fusionImg}
+                alt="Termofusión en obra de tubería y codo PN25"
+                width={1024}
+                height={682}
+                className="w-full object-contain"
+                loading="lazy"
+                decoding="async"
+              />
+            </SlideFromRight>
+          </div>
+        </div>
+      </section>
 
-      {/* Segments */}
-      <section id="projects" className="bg-card py-24">
+      <section aria-label="Cifras y garantía técnica" className="border-y border-border bg-card">
+        <div className="mx-auto grid max-w-[1600px] gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-10">
+          {stats.map((item, i) => (
+            <RiseIn key={item.title} delay={riseStagger(i)}>
+              <div className="flex h-full flex-col items-center text-center">
+                <item.icon className="h-9 w-9 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                <h2 className="mt-4 text-lg font-semibold text-[#193454]">{item.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              </div>
+            </RiseIn>
+          ))}
+        </div>
+      </section>
+
+      <section className="py-20" aria-label="Categorías destacadas de productos">
         <div className="mx-auto max-w-[1600px] px-5 lg:px-10">
           <RiseIn>
-            <h2 className="text-center text-3xl font-semibold sm:text-5xl">Dónde se usa</h2>
+            <h2 className="text-center text-3xl font-semibold sm:text-5xl">
+              Categorías destacadas
+            </h2>
           </RiseIn>
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredCategories.map((item, i) => {
+              const product = products.find(item.pick);
+              const image = product ? productImageUrl(product) : null;
+              return (
+                <RiseIn key={item.title} delay={riseStagger(i)} className="h-full">
+                  <article className="group flex h-full flex-col border border-border bg-background">
+                    <div className="flex aspect-[5/4] items-center justify-center bg-white p-4">
+                      {image ? (
+                        <img
+                          src={image}
+                          alt=""
+                          className="h-full w-full object-contain grayscale transition-[filter] duration-300 ease-out group-hover:grayscale-0"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex flex-1 flex-col border-t border-border p-5">
+                      <h3 className="text-lg font-semibold leading-snug text-[#193454]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        {item.body}
+                      </p>
+                      {item.categoria ? (
+                        <Link
+                          to="/products"
+                          search={{ categoria: item.categoria }}
+                          className={`${cardButton} transition-colors hover:bg-primary-dark`}
+                        >
+                          {item.button}
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      ) : (
+                        <span className={cardButton}>{item.button}</span>
+                      )}
+                    </div>
+                  </article>
+                </RiseIn>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {segments.map((s, i) => (
-              <RiseIn key={s.title} delay={riseStagger(i)}>
-                <article className="group relative overflow-hidden">
-                <img
-                  src={s.img}
-                  alt={s.title}
-                  loading="lazy"
-                  width={800}
-                  height={1000}
-                  className="h-[26rem] w-full object-cover grayscale transition-transform duration-700 group-hover:scale-105"
-                />
-                <h3 className="absolute bottom-6 left-6 bg-primary px-3 py-1.5 text-lg font-semibold uppercase tracking-wide text-primary-foreground">
-                  {s.title}
-                </h3>
-              </article>
+      <section className="bg-card py-20" aria-label="Ventajas del sistema de termofusión">
+        <div className="mx-auto max-w-[1100px] px-5 lg:px-10">
+          <RiseIn>
+            <h2 className="text-center text-3xl font-semibold sm:text-5xl">
+              Ventajas del Sistema de Termofusión REDEX PN25
+            </h2>
+          </RiseIn>
+          <div className="mt-14 grid gap-10 sm:grid-cols-2">
+            {advantages.map((item, i) => (
+              <RiseIn key={item.title} delay={riseStagger(i)}>
+                <div className="h-full border-l-2 border-primary pl-6">
+                  <h3 className="text-xl font-semibold text-[#193454]">{item.title}</h3>
+                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">{item.body}</p>
+                </div>
               </RiseIn>
             ))}
           </div>
+        </div>
+      </section>
 
-          <RiseIn className="mx-auto mt-14 max-w-3xl text-center text-lg leading-relaxed text-muted-foreground">
-            <p>
-              Las instalaciones de agua en vivienda, comercio, hoteles y centros de salud piden
-              tubería y accesorios que aguanten presión y temperatura. REDEX reúne esas piezas en un
-              solo catálogo.
-            </p>
-            <div className="mt-9 flex justify-center">
-              <PillLink href="#projects">Proyectos</PillLink>
-            </div>
-          </RiseIn>
+      <section className="bg-primary px-5 py-16 text-center text-primary-foreground sm:py-20">
+        <p className="mx-auto max-w-3xl text-2xl font-semibold leading-snug sm:text-4xl">
+          ¿Eres constructor, instalador o distribuidor ferretero? Pide tu lista de precios por
+          volumen.
+        </p>
+        <div className="mt-8 flex justify-center">
+          <a
+            href={volumeHref || "/contact"}
+            {...(volumeHref ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-[0.95rem] font-medium text-[#193454] transition-colors hover:bg-white/90"
+          >
+            Cotizar por WhatsApp
+            <ArrowRight className="h-4 w-4" />
+          </a>
         </div>
       </section>
 
       <WelcomeVideo />
 
-      {/* Service and advice */}
-      <section className="py-24">
-        <div className="mx-auto max-w-[1600px] px-5 lg:px-10">
-          <RiseIn>
-            <h2 className="text-center text-3xl font-semibold sm:text-5xl">Servicio y asesoría</h2>
-          </RiseIn>
-
-          <div className="mt-14 grid items-center gap-14 lg:grid-cols-2">
-            <RiseIn className="space-y-10" delay={riseStagger(0)}>
-              <div className="border-l-2 border-primary pl-6">
-                <h3 className="text-2xl font-semibold">Contáctanos</h3>
-                <p className="mt-3 text-lg text-muted-foreground">
-                  Escríbenos por WhatsApp o correo para cotizar tubería, conexiones y herramientas.
-                </p>
-                <div className="mt-6">
-                  <PillLink to="/contact">Contacto</PillLink>
-                </div>
-              </div>
-
-              <div className="border-l-2 border-primary pl-6">
-                <h3 className="text-2xl font-semibold">Descargas</h3>
-                <p className="mt-3 text-lg text-muted-foreground">
-                  Fichas técnicas de los productos, agrupadas por categoría.
-                </p>
-                <div className="mt-6">
-                  <PillLink to="/downloads" variant="outline">
-                    Ver descargas
-                  </PillLink>
-                </div>
-              </div>
+      {faqs.length ? (
+        <section className="border-t border-border py-20" aria-label="Preguntas frecuentes">
+          <div className="mx-auto max-w-3xl px-5 lg:px-10">
+            <RiseIn>
+              <h2 className="text-center text-3xl font-semibold sm:text-5xl">Preguntas frecuentes</h2>
             </RiseIn>
-
-            <RiseIn delay={riseStagger(1)} className="flex justify-center lg:justify-end">
-              <img
-                src={serviceAdvisoryImg}
-                alt="Catálogo REDEX en móvil y portafolio de proyectos en laptop"
-                loading="lazy"
-                width={1200}
-                height={900}
-                className="w-full max-w-[80%]"
-              />
-            </RiseIn>
+            <Accordion type="single" collapsible className="mt-12 border-t border-border">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={`${faq.question}-${index}`} value={`faq-${index}`}>
+                  <AccordionTrigger className="py-5 text-left text-base font-semibold text-[#193454] hover:no-underline">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-[15px] leading-relaxed text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+            <div className="mt-12 flex justify-center">
+              <PillLink to="/contact">Contáctanos</PillLink>
+            </div>
           </div>
+        </section>
+      ) : (
+        <div className="flex justify-center px-5 py-16">
+          <PillLink to="/contact">Contáctanos</PillLink>
         </div>
-      </section>
+      )}
 
       <Footer />
     </div>

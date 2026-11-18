@@ -3,6 +3,9 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { hydrateWorkerEnv } from "./lib/runtime-env";
+import { fetchStorefrontAsset, openCatalogPdf } from "./lib/directus";
+import { renderSitemap } from "./lib/sitemap";
+import { handleWhatsappRequest } from "./lib/whatsapp-redirect";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -49,6 +52,23 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     hydrateWorkerEnv(env);
     try {
+      const url = new URL(request.url);
+      const path = url.pathname;
+      if (path === "/sitemap.xml") {
+        return new Response(await renderSitemap(), {
+          headers: {
+            "content-type": "application/xml; charset=utf-8",
+            "cache-control": "public, max-age=3600",
+          },
+        });
+      }
+      if (path.startsWith("/media/")) {
+        const width = Number(url.searchParams.get("w") || 0);
+        return await fetchStorefrontAsset(path.slice("/media/".length), width);
+      }
+      if (path === "/catalogo") return await openCatalogPdf();
+      const whatsapp = await handleWhatsappRequest(request);
+      if (whatsapp) return whatsapp;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import {
+  directusFetch,
   fetchActiveDiscounts,
   fetchPublishedProducts,
   taxIncludedOf,
@@ -81,7 +82,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       "Content-Type": "application/json",
       Accept: "application/json",
     };
-    const tenantRes = await fetch(
+    const tenantRes = await directusFetch(
       `${base}/items/tenants?filter[slug][_eq]=redex&fields=id&limit=1`,
       { headers },
     );
@@ -143,7 +144,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     taxTotal = Math.round(taxTotal * 100) / 100;
     const total = Math.round(payable * 100) / 100;
 
-    const created = await fetch(`${base}/items/orders`, {
+    const created = await directusFetch(`${base}/items/orders`, {
       method: "POST",
       headers,
       body: JSON.stringify({

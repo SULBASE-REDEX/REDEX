@@ -14,3 +14,5 @@ User-agent: *
 Allow: /
 Disallow: /cart
 Crawl-delay: 10
+
+Sitemap: https://redex.ec/sitemap.xml

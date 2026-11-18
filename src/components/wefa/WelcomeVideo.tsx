@@ -2,28 +2,16 @@ import { RiseIn } from "@/components/wefa/RiseIn";
 import { useStorefront } from "@/lib/storefront";
 
 export function WelcomeVideo() {
-  const { name, tagline, welcomeVideo } = useStorefront();
+  const { name, welcomeVideo } = useStorefront();
   if (!welcomeVideo) return null;
-
-  const line = tagline || "Sistemas de agua para obra";
 
   return (
     <section className="bg-[#2a2a2a] py-20 text-white">
       <div className="mx-auto max-w-[1100px] px-5 lg:px-10">
         <RiseIn className="text-center">
-          <p className="eyebrow mb-8 inline-block bg-primary px-4 py-1.5 text-primary-foreground">
-            {name || "REDEX"}
-          </p>
-          <div className="mx-auto max-w-3xl space-y-5 text-[0.95rem] leading-relaxed text-white/80 sm:text-base">
-            <p>
-              {name} comercializa tubería y accesorios de PP-R para instalaciones de agua en
-              edificaciones, con foco en durabilidad y calidad en obra.
-            </p>
-            <p>
-              El equipo acompaña a instaladores, constructores y distribuidores para armar el
-              pedido con la medida de cada variante. {line}.
-            </p>
-          </div>
+          <h2 className="text-4xl font-semibold sm:text-6xl">
+            ¿Por qué elegir <span className="font-bold">REDEX</span>?
+          </h2>
         </RiseIn>
 
         <RiseIn className="mt-12" delay={90}>

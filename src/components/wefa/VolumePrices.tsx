@@ -27,7 +27,7 @@ export function VolumePrices({
                   {row.price}
                 </span>
               ) : null}
-              <span className={`${row.price ? "ml-2" : ""} text-xs text-primary`}>
+              <span className={`${row.price ? "ml-2" : ""} text-xs text-primary-ink`}>
                 {row.off}
               </span>
             </span>

@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { isPageDisabled } from "@/lib/disabled-pages";
 import { ArrowRight } from "lucide-react";
 
 import { Header } from "@/components/wefa/Header";
@@ -11,6 +12,9 @@ import pipes2 from "@/assets/solutions-pipes-2.webp";
 import pipesMaterial from "@/assets/solutions-material.webp";
 
 export const Route = createFileRoute("/solutions")({
+  beforeLoad: () => {
+    if (isPageDisabled("/solutions")) throw notFound();
+  },
   head: () => ({
     meta: [
       { title: "Soluciones — REDEX" },
@@ -27,7 +31,7 @@ export const Route = createFileRoute("/solutions")({
 const qualities = [
   {
     title: "Tubería PP-R",
-    body: "La tubería de polipropileno se usa en redes de agua fría y caliente. En el catálogo cada medida tiene su precio y, cuando aplica, su descuento por monto.",
+    body: "La tubería de polipropileno se usa en redes de agua fría y caliente. En el catálogo cada medida se consulta por diámetro.",
     image: pipes1,
     contain: false,
     flip: false,
@@ -72,7 +76,7 @@ function SolutionsPage() {
       <main>
         <section className="bg-background py-20">
           <RiseIn className="mx-auto max-w-3xl px-5 text-center lg:px-10">
-            <h2 className="text-2xl font-semibold uppercase tracking-[0.08em] text-primary sm:text-3xl">
+            <h2 className="text-2xl font-semibold uppercase tracking-[0.08em] text-primary-ink sm:text-3xl">
               Asegura la confiabilidad
             </h2>
             <p className="mt-5 text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base">
@@ -92,7 +96,7 @@ function SolutionsPage() {
                   }`}
                 >
                 <div className={item.flip ? "lg:pl-4" : "lg:pr-4"}>
-                  <h3 className="text-xl font-semibold uppercase tracking-[0.06em] text-primary sm:text-2xl">
+                  <h3 className="text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
                     {item.title}
                   </h3>
                   <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">
@@ -108,6 +112,8 @@ function SolutionsPage() {
                         ? "mx-auto h-[220px] w-auto max-w-full object-contain sm:h-[260px]"
                         : "h-[220px] w-full object-cover sm:h-[260px]"
                     }
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
               </article>
@@ -157,7 +163,7 @@ function SolutionsPage() {
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2.5 rounded-full border border-primary px-7 py-3 text-[0.95rem] font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="inline-flex items-center gap-2.5 rounded-full border border-primary px-7 py-3 text-[0.95rem] font-medium text-primary-ink transition-colors hover:bg-primary hover:text-primary-foreground"
               >
                 Contacto
                 <ArrowRight className="h-4 w-4" />

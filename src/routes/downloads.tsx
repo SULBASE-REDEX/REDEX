@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { isPageDisabled } from "@/lib/disabled-pages";
 
 import { Header } from "@/components/wefa/Header";
 import { Footer } from "@/components/wefa/Footer";
@@ -6,6 +7,7 @@ import { PageHero } from "@/components/wefa/PageHero";
 import { RiseIn, riseStagger } from "@/components/wefa/RiseIn";
 import { loadCatalog } from "@/lib/catalog";
 import { datasheetAssetUrl, datasheetFileIds, type Product } from "@/lib/directus";
+import { useStorefront } from "@/lib/storefront";
 import heroDownloads from "@/assets/downloads.webp";
 
 type DatasheetLink = {
@@ -57,6 +59,9 @@ function datasheetGroups(products: Product[]): DatasheetGroup[] {
 }
 
 export const Route = createFileRoute("/downloads")({
+  beforeLoad: () => {
+    if (isPageDisabled("/downloads")) throw notFound();
+  },
   head: () => ({
     meta: [
       { title: "Descargas — REDEX" },
@@ -73,7 +78,8 @@ export const Route = createFileRoute("/downloads")({
 
 function DownloadsPage() {
   const { products } = Route.useLoaderData();
-  const groups = datasheetGroups(products);
+  const sheet = useStorefront().technicalSheet;
+  const groups = sheet ? [] : datasheetGroups(products);
 
   return (
     <div className="min-h-screen bg-background">
@@ -83,12 +89,24 @@ function DownloadsPage() {
       <main className="mx-auto w-full max-w-[1100px] px-5 pb-24 pt-12 lg:px-10">
         <RiseIn>
           <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Enlaces a las fichas técnicas de los productos que tienen foto publicada. Cada
-            enlace abre la imagen de la ficha.
+            {sheet
+              ? "La ficha técnica de REDEX, en un solo documento."
+              : "Enlaces a las fichas técnicas de los productos que tienen foto publicada. Cada enlace abre la imagen de la ficha."}
           </p>
         </RiseIn>
 
-        {groups.length === 0 ? (
+        {sheet ? (
+          <RiseIn className="mt-14">
+            <a
+              href={sheet.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
+            >
+              {sheet.title}
+            </a>
+          </RiseIn>
+        ) : groups.length === 0 ? (
           <RiseIn className="mt-14">
             <p className="text-muted-foreground">
               Todavía no hay fichas técnicas con foto publicadas.
@@ -99,7 +117,7 @@ function DownloadsPage() {
             {groups.map((group, i) => (
               <RiseIn key={group.category} delay={riseStagger(i, 80, 8)}>
                 <section>
-                  <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary sm:text-2xl">
+                  <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
                     {group.category}
                   </h2>
                   <ul className="mt-5 space-y-2">
@@ -109,7 +127,7 @@ function DownloadsPage() {
                           href={link.href}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-base text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+                          className="text-base text-foreground underline-offset-4 transition-colors hover:text-primary-ink hover:underline"
                         >
                           {link.label}
                         </a>

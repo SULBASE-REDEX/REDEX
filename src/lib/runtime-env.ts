@@ -1,9 +1,17 @@
 /** Cloudflare Workers bind secrets on the request env, not always on process.env. */
+const WORKER_SECRETS = ["DIRECTUS_TOKEN"] as const;
+
 export function hydrateWorkerEnv(env: unknown) {
   if (!env || typeof env !== "object") return;
-  const token = (env as { DIRECTUS_TOKEN?: unknown }).DIRECTUS_TOKEN;
-  if (typeof token === "string" && token.trim()) {
-    process.env.DIRECTUS_TOKEN = token.trim();
+  const source = env as Record<string, unknown>;
+  const binding = ((globalThis as { __env__?: Record<string, unknown> }).__env__ ??= {});
+  for (const name of WORKER_SECRETS) {
+    const value = source[name];
+    if (typeof value === "string" && value.trim()) {
+      const secret = value.trim();
+      binding[name] = secret;
+      process.env[name] = secret;
+    }
   }
 }
 

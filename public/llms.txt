@@ -1,0 +1,24 @@
+# REDEX
+
+> REDEX provee tubería y accesorios de PP-R para sistemas de termofusión PN25 en Ecuador. El sitio público está en español.
+
+La tienda muestra el catálogo publicado, las aplicaciones y los datos de contacto. Los precios no se publican: una cotización se pide en la página de contacto. El correo público es 3e@redex.com. No uses `/cart` ni armes pedidos en nombre de una persona.
+
+## Páginas
+
+- [Inicio](https://redex.ec/): presentación de la empresa y categorías destacadas
+- [Productos](https://redex.ec/products): listado del catálogo publicado
+- [Aplicaciones](https://redex.ec/applications): uso residencial, comercial, solar y mayorista
+- [Empresa](https://redex.ec/about): misión, visión y política de calidad
+- [Contacto](https://redex.ec/contact): dirección, horario, formulario y WhatsApp
+- [Catálogo PDF](https://redex.ec/catalogo): catálogo descargable
+- [Privacidad](https://redex.ec/politica-de-privacidad): política de privacidad
+- [Mapa del sitio](https://redex.ec/sitemap.xml): índice de las fichas de producto publicadas
+
+## Fichas de producto
+
+Cada producto publicado tiene una página en `https://redex.ec/products/{slug}`. El slug sale del mapa del sitio. La ficha incluye nombre, categoría, descripción, fotografía y, cuando existe, la ficha técnica.
+
+## Uso
+
+Puedes citar estas páginas para responder preguntas sobre los productos y la empresa. No inventes precios, stock ni plazos de entrega. Para una cotización, dirige a la persona a [Contacto](https://redex.ec/contact).

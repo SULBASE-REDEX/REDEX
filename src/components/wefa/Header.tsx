@@ -2,32 +2,34 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
-import { CartButton } from "@/lib/cart";
+import { isPageDisabled } from "@/lib/disabled-pages";
 import { useStorefront } from "@/lib/storefront";
 
 type NavItem =
   | {
       label: string;
       href: string;
-      to: "/" | "/products" | "/about" | "/contact" | "/solutions" | "/downloads";
+      to: "/" | "/products" | "/about" | "/contact" | "/solutions" | "/downloads" | "/applications" | "/politica-de-privacidad";
     }
   | { label: string; href: string; to: null };
 
 const nav: NavItem[] = [
   { label: "Soluciones", href: "/solutions", to: "/solutions" },
   { label: "Productos", href: "/products", to: "/products" },
-  { label: "Proyectos", href: "/#projects", to: null },
+  { label: "Aplicaciones", href: "/applications", to: "/applications" },
   { label: "Descargas", href: "/downloads", to: "/downloads" },
   { label: "Nosotros", href: "/about", to: "/about" },
   { label: "Contacto", href: "/contact", to: "/contact" },
-];
+].filter((item) => !isPageDisabled(item.href));
 
 export function Header({ solid = false }: { solid?: boolean }) {
   const { categories } = useStorefront();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const productsRef = useRef<HTMLDivElement>(null);
+  const aboutRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -41,12 +43,15 @@ export function Header({ solid = false }: { solid?: boolean }) {
       if (!productsRef.current?.contains(event.target as Node)) {
         setProductsOpen(false);
       }
+      if (!aboutRef.current?.contains(event.target as Node)) {
+        setAboutOpen(false);
+      }
     }
     document.addEventListener("mousedown", onPointer);
     return () => document.removeEventListener("mousedown", onPointer);
   }, []);
 
-  const opaque = solid || scrolled || open || productsOpen;
+  const opaque = solid || scrolled || open || productsOpen || aboutOpen;
 
   return (
     <>
@@ -76,7 +81,7 @@ export function Header({ solid = false }: { solid?: boolean }) {
                   <div className="inline-flex items-center gap-1">
                     <Link
                       to={item.to}
-                      className="text-[0.95rem] text-foreground transition-colors hover:text-primary"
+                      className="text-[0.95rem] text-foreground transition-colors hover:text-primary-ink"
                     >
                       {item.label}
                     </Link>
@@ -85,7 +90,7 @@ export function Header({ solid = false }: { solid?: boolean }) {
                       aria-label="Categorías de productos"
                       aria-expanded={productsOpen}
                       onClick={() => setProductsOpen((value) => !value)}
-                      className="text-primary"
+                      className="text-primary-ink"
                     >
                       <ChevronDown
                         className={`h-4 w-4 transition-transform ${productsOpen ? "rotate-180" : ""}`}
@@ -98,7 +103,7 @@ export function Header({ solid = false }: { solid?: boolean }) {
                         to="/products"
                         search={{ categoria: undefined }}
                         onClick={() => setProductsOpen(false)}
-                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary"
+                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary-ink"
                       >
                         Todos los productos
                       </Link>
@@ -108,7 +113,7 @@ export function Header({ solid = false }: { solid?: boolean }) {
                           to="/products"
                           search={{ categoria: category.slug }}
                           onClick={() => setProductsOpen(false)}
-                          className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary"
+                          className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary-ink"
                         >
                           {category.name}
                         </Link>
@@ -116,11 +121,57 @@ export function Header({ solid = false }: { solid?: boolean }) {
                     </div>
                   ) : null}
                 </div>
+              ) : item.label === "Nosotros" && item.to ? (
+                <div
+                  key={item.label}
+                  ref={aboutRef}
+                  className="relative"
+                  onMouseEnter={() => setAboutOpen(true)}
+                  onMouseLeave={() => setAboutOpen(false)}
+                >
+                  <div className="inline-flex items-center gap-1">
+                    <Link
+                      to={item.to}
+                      className="text-[0.95rem] text-foreground transition-colors hover:text-primary-ink"
+                    >
+                      {item.label}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label="Abrir Nosotros"
+                      aria-expanded={aboutOpen}
+                      onClick={() => setAboutOpen((value) => !value)}
+                      className="text-primary-ink"
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${aboutOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                  </div>
+                  {aboutOpen ? (
+                    <div className="absolute left-0 top-full z-50 min-w-[220px] border border-border bg-background py-2 shadow-lg">
+                      <Link
+                        to="/about"
+                        onClick={() => setAboutOpen(false)}
+                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary-ink"
+                      >
+                        Quiénes somos
+                      </Link>
+                      <Link
+                        to="/politica-de-privacidad"
+                        onClick={() => setAboutOpen(false)}
+                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted hover:text-primary-ink"
+                      >
+                        Política de privacidad
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
               ) : item.to ? (
                 <Link
                   key={item.label}
                   to={item.to}
-                  className="inline-flex items-center gap-1 text-[0.95rem] text-foreground transition-colors hover:text-primary"
+                  className="inline-flex items-center gap-1 text-[0.95rem] text-foreground transition-colors hover:text-primary-ink"
                 >
                   {item.label}
                 </Link>
@@ -128,7 +179,7 @@ export function Header({ solid = false }: { solid?: boolean }) {
                 <a
                   key={item.label}
                   href={item.href}
-                  className="inline-flex items-center gap-1 text-[0.95rem] text-foreground transition-colors hover:text-primary"
+                  className="inline-flex items-center gap-1 text-[0.95rem] text-foreground transition-colors hover:text-primary-ink"
                 >
                   {item.label}
                 </a>
@@ -141,11 +192,10 @@ export function Header({ solid = false }: { solid?: boolean }) {
               type="button"
               aria-label="Menú"
               onClick={() => setOpen(!open)}
-              className="text-primary lg:hidden"
+              className="text-primary-ink lg:hidden"
             >
               {open ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
             </button>
-            <CartButton />
           </div>
         </div>
 
@@ -174,6 +224,30 @@ export function Header({ solid = false }: { solid?: boolean }) {
                         {category.name}
                       </Link>
                     ))}
+                  </div>
+                ) : item.label === "Nosotros" && item.to ? (
+                  <div key={item.label} className="flex flex-col gap-2">
+                    <Link
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      className="text-base text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                    <Link
+                      to="/about"
+                      onClick={() => setOpen(false)}
+                      className="pl-4 text-sm text-muted-foreground"
+                    >
+                      Quiénes somos
+                    </Link>
+                    <Link
+                      to="/politica-de-privacidad"
+                      onClick={() => setOpen(false)}
+                      className="pl-4 text-sm text-muted-foreground"
+                    >
+                      Política de privacidad
+                    </Link>
                   </div>
                 ) : item.to ? (
                   <Link

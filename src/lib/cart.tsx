@@ -164,7 +164,7 @@ export function CartButton() {
       type="button"
       aria-label="Carrito"
       onClick={() => setOpen(true)}
-      className="relative text-primary"
+      className="relative text-primary-ink"
     >
       <ShoppingBag className="h-5 w-5" />
       {count > 0 ? (
@@ -215,6 +215,8 @@ function CartDrawer() {
                           src={line.imageUrl}
                           alt=""
                           className="h-16 w-16 shrink-0 bg-white object-contain"
+                          loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-muted text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -235,7 +237,7 @@ function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => removeLine(line.id)}
-                            className="text-xs text-muted-foreground hover:text-primary"
+                            className="text-xs text-muted-foreground hover:text-primary-ink"
                           >
                             Quitar
                           </button>
@@ -273,7 +275,7 @@ function CartDrawer() {
                               )}
                             </p>
                             {quote.discount > 0 ? (
-                              <p className="text-xs text-primary">
+                              <p className="text-xs text-primary-ink">
                                 −{formatPrice(quote.discount, line.currency)}
                               </p>
                             ) : null}

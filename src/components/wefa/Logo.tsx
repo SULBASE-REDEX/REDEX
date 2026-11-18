@@ -1,4 +1,4 @@
-import logoRedex from "@/assets/logo-redex.png";
+import logoRedex from "@/assets/logo-redex.webp";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (

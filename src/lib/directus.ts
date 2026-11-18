@@ -1,3 +1,5 @@
+import { googleMapsEmbedSrc } from "@/lib/maps";
+
 export type Category = {
   id: string;
   name: string;
@@ -88,18 +90,176 @@ function buildUrl(path: string, params: Record<string, string>) {
   return url.toString();
 }
 
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+/** Cloudflare blocks Node's TLS fingerprint. curl with a browser UA is allowed. */
+function nodeChildProcess():
+  | { spawn: (cmd: string, args: string[], opts: { stdio: ["pipe", "pipe", "pipe"] }) => NodeSpawn }
+  | null {
+  try {
+    const getBuiltin = (process as { getBuiltinModule?: (name: string) => unknown }).getBuiltinModule;
+    if (typeof getBuiltin !== "function") return null;
+    if (typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers") return null;
+    return getBuiltin("node:child_process") as {
+      spawn: (cmd: string, args: string[], opts: { stdio: ["pipe", "pipe", "pipe"] }) => NodeSpawn;
+    };
+  } catch {
+    return null;
+  }
+}
+
+type NodeSpawn = {
+  stdin: { end: (data?: string) => void };
+  stdout: { on: (ev: "data", cb: (chunk: Buffer) => void) => void };
+  stderr: { on: (ev: "data", cb: (chunk: Buffer) => void) => void };
+  on: (ev: "error" | "close", cb: (value: Error | number | null) => void) => void;
+};
+
+function curlFetch(url: string, init: { method?: string; headers: Record<string, string>; body?: string }): Promise<Response> {
+  const childProcess = nodeChildProcess();
+  if (!childProcess) return fetch(url, init);
+  const args = ["-g", "-sS", "-A", BROWSER_UA, "-X", init.method || "GET", "-w", "\n__HTTP__:%{http_code}"];
+  for (const [key, value] of Object.entries(init.headers)) {
+    if (key.toLowerCase() === "user-agent") continue;
+    args.push("-H", `${key}: ${value}`);
+  }
+  args.push(url);
+  return new Promise((resolve, reject) => {
+    const child = childProcess.spawn("curl", args, { stdio: ["pipe", "pipe", "pipe"] });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    child.stdout.on("data", (chunk) => out.push(chunk));
+    child.stderr.on("data", (chunk) => err.push(chunk));
+    child.on("error", (error) => reject(error));
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(Buffer.concat(err).toString() || `curl exited ${code}`));
+        return;
+      }
+      const text = Buffer.concat(out).toString("utf8");
+      const markerLabel = "\n__HTTP__:";
+      const marker = text.lastIndexOf(markerLabel);
+      const status = Number(marker >= 0 ? text.slice(marker + markerLabel.length).trim() : 0);
+      const body = marker >= 0 ? text.slice(0, marker) : text;
+      resolve(new Response(body, { status: Number.isFinite(status) && status > 0 ? status : 502 }));
+    });
+    child.stdin.end(init.body);
+  });
+}
+
+export async function directusFetch(
+  url: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string } = {},
+): Promise<Response> {
+  const headers = { ...(init.headers || {}), "User-Agent": BROWSER_UA };
+  if (nodeChildProcess()) return curlFetch(url, { ...init, headers });
+  return fetch(url, { ...init, headers });
+}
+
+const JSON_CACHE_MS = 60_000;
+const JSON_STALE_MS = 5 * 60_000;
+const jsonCache = new Map<string, { at: number; data: unknown }>();
+
+function jsonCacheKey(path: string, params: Record<string, string>) {
+  return (
+    path +
+    "\n" +
+    Object.keys(params)
+      .sort()
+      .map((key) => `${key}=${params[key]}`)
+      .join("&")
+  );
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function edgeCache(): Cache | null {
+  const storage = (globalThis as { caches?: { default?: Cache } }).caches;
+  return storage?.default ?? null;
+}
+
+function edgeCacheRequest(key: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return new Request(`https://redex.ec/__catalog/${(hash >>> 0).toString(16)}`);
+}
+
+async function readEdgeCache(key: string): Promise<unknown | undefined> {
+  try {
+    const hit = await edgeCache()?.match(edgeCacheRequest(key));
+    if (!hit) return undefined;
+    return await hit.json();
+  } catch {
+    return undefined;
+  }
+}
+
+async function writeEdgeCache(key: string, data: unknown) {
+  try {
+    const cache = edgeCache();
+    if (!cache) return;
+    await cache.put(
+      edgeCacheRequest(key),
+      new Response(JSON.stringify(data), {
+        headers: {
+          "content-type": "application/json",
+          "cache-control": "public, max-age=86400",
+        },
+      }),
+    );
+  } catch {
+    /* A full cache is optional. The baked catalog still answers. */
+  }
+}
+
+function isChallenge(res: Response, body: string) {
+  const type = res.headers.get("content-type") || "";
+  return (
+    Boolean(res.headers.get("cf-mitigated")) ||
+    type.includes("text/html") ||
+    body.includes("Just a moment") ||
+    body.includes("cf-browser-verification")
+  );
+}
+
 async function getJson<T>(path: string, params: Record<string, string>): Promise<T> {
+  const key = jsonCacheKey(path, params);
+  const cached = jsonCache.get(key);
+  if (cached && Date.now() - cached.at < JSON_CACHE_MS) return cached.data as T;
+
   const headers: Record<string, string> = { Accept: "application/json" };
   const token = serverDirectusToken();
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let lastStatus = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await directusFetch(buildUrl(path, params), { headers });
+    if (res.ok) {
+      const json = (await res.json()) as { data: T };
+      jsonCache.set(key, { at: Date.now(), data: json.data });
+      await writeEdgeCache(key, json.data);
+      return json.data;
+    }
+    lastStatus = res.status;
+    const body = await res.text();
+    const retryable = isChallenge(res, body) || res.status === 429 || res.status >= 500 || res.status === 403;
+    if (!retryable || attempt === 2) break;
+    await sleep(250 * (attempt + 1));
   }
-  const res = await fetch(buildUrl(path, params), { headers });
-  if (!res.ok) {
-    throw new Error(`Directus ${res.status}: ${path}`);
+
+  if (cached && Date.now() - cached.at < JSON_STALE_MS) return cached.data as T;
+  const edged = await readEdgeCache(key);
+  if (edged !== undefined) {
+    jsonCache.set(key, { at: Date.now(), data: edged });
+    return edged as T;
   }
-  const json = (await res.json()) as { data: T };
-  return json.data;
+  throw new Error(`Directus ${lastStatus}: ${path}`);
 }
 
 export async function fetchPublishedCategories(): Promise<Category[]> {
@@ -110,6 +270,22 @@ export async function fetchPublishedCategories(): Promise<Category[]> {
     sort: "sort,name",
     limit: "-1",
   });
+}
+
+export async function fetchPublishedProductPaths(): Promise<
+  Array<{ slug: string; date_updated?: string | null }>
+> {
+  const params = {
+    "filter[status][_eq]": "published",
+    "filter[tenant][slug][_eq]": TENANT_SLUG,
+    sort: "sort,name",
+    limit: "-1",
+  };
+  try {
+    return await getJson("/items/products", { ...params, fields: "slug,date_updated" });
+  } catch {
+    return getJson("/items/products", { ...params, fields: "slug" });
+  }
 }
 
 export async function fetchPublishedProducts(): Promise<Product[]> {
@@ -186,6 +362,33 @@ export type StorefrontPayments = {
   accounts: BankAccount[];
 };
 
+export type TechnicalSheet = {
+  title: string;
+  href: string;
+};
+
+export type StoreFaq = {
+  question: string;
+  answer: string;
+};
+
+const FAQ_LIMIT = 10;
+
+export function parseStoreFaqs(raw: unknown): StoreFaq[] {
+  if (!Array.isArray(raw)) return [];
+  const faqs: StoreFaq[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const question = String(row.question || "").trim();
+    const answer = String(row.answer || "").trim();
+    if (!question || !answer) continue;
+    faqs.push({ question, answer });
+    if (faqs.length >= FAQ_LIMIT) break;
+  }
+  return faqs;
+}
+
 export type StorefrontContact = {
   name: string;
   tagline: string | null;
@@ -194,11 +397,14 @@ export type StorefrontContact = {
   whatsapp: string | null;
   whatsappHref: string | null;
   address: string | null;
+  mapEmbed: string | null;
   hours: string | null;
+  faqs: StoreFaq[];
   social: StoreSocialLink[];
   categories: Category[];
   welcomeVideo: StorefrontVideo | null;
   payments: StorefrontPayments;
+  technicalSheet: TechnicalSheet | null;
 };
 
 export const EMPTY_PAYMENTS: StorefrontPayments = {
@@ -216,11 +422,14 @@ export const EMPTY_STOREFRONT: StorefrontContact = {
   whatsapp: null,
   whatsappHref: null,
   address: null,
+  mapEmbed: null,
   hours: null,
+  faqs: [],
   social: [],
   categories: [],
   welcomeVideo: null,
   payments: EMPTY_PAYMENTS,
+  technicalSheet: null,
 };
 
 const STORE_NETWORKS = [
@@ -304,6 +513,113 @@ function asRecord(raw: unknown): Record<string, unknown> {
   return {};
 }
 
+function parseTechnicalSheet(raw: unknown): TechnicalSheet | null {
+  const list = asRecord(raw).documents;
+  if (!Array.isArray(list) || !list.length) return null;
+  const item = asRecord(list[0]);
+  const fileId = String(item.file_id || "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(fileId)) return null;
+  const title = String(item.title || "").trim() || "Catálogo";
+  return { title, href: "/catalogo" };
+}
+
+function catalogFile(raw: unknown): { id: string; filename: string } | null {
+  const list = asRecord(raw).documents;
+  if (!Array.isArray(list) || !list.length) return null;
+  const item = asRecord(list[0]);
+  const id = String(item.file_id || "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const rawName = String(item.filename || "catalogo-redex.pdf").trim();
+  const filename = rawName.replace(/[^\w.\-]+/g, "") || "catalogo-redex.pdf";
+  return { id, filename: filename.toLowerCase().endsWith(".pdf") ? filename : `${filename}.pdf` };
+}
+
+/** Same-origin PDF so the browser opens it in its own viewer. */
+export async function openCatalogPdf(): Promise<Response> {
+  let file: { id: string; filename: string } | null = null;
+  try {
+    const rows = await getJson<Array<{ settings?: unknown }>>("/items/tenants", {
+      "filter[slug][_eq]": TENANT_SLUG,
+      fields: "settings",
+      limit: "1",
+    });
+    file = catalogFile(rows?.[0]?.settings);
+  } catch {
+    file = null;
+  }
+  if (!file) {
+    return new Response("No hay catálogo publicado.", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  const headers: Record<string, string> = { Accept: "application/pdf" };
+  const token = serverDirectusToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const asset = await directusBinary(`${DIRECTUS_URL}/assets/${file.id}`, headers);
+  if (asset.status < 200 || asset.status >= 300 || asset.body.byteLength < 5) {
+    return new Response("No se pudo abrir el catálogo.", {
+      status: 502,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  return new Response(asset.body, {
+    status: 200,
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `inline; filename="${file.filename}"`,
+      "content-length": String(asset.body.byteLength),
+      "cache-control": "private, max-age=120",
+    },
+  });
+}
+
+/** curlFetch decodes the body as text and corrupts PDFs. Keep these bytes intact. */
+function directusBinary(
+  url: string,
+  headers: Record<string, string>,
+): Promise<{ status: number; body: Uint8Array }> {
+  const childProcess = nodeChildProcess();
+  if (!childProcess) {
+    return fetch(url, { headers: { ...headers, "User-Agent": BROWSER_UA } }).then(async (res) => ({
+      status: res.status,
+      body: new Uint8Array(await res.arrayBuffer()),
+    }));
+  }
+  const marker = Buffer.from("\n__REDEX_HTTP__:");
+  const args = ["-g", "-sS", "-A", BROWSER_UA, "-w", "\n__REDEX_HTTP__:%{http_code}"];
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === "user-agent") continue;
+    args.push("-H", `${key}: ${value}`);
+  }
+  args.push(url);
+  return new Promise((resolve, reject) => {
+    const child = childProcess.spawn("curl", args, { stdio: ["pipe", "pipe", "pipe"] });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    child.stdout.on("data", (chunk) => out.push(chunk));
+    child.stderr.on("data", (chunk) => err.push(chunk));
+    child.on("error", (error) => reject(error));
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(Buffer.concat(err).toString() || `curl exited ${code}`));
+        return;
+      }
+      const raw = Buffer.concat(out);
+      const at = raw.lastIndexOf(marker);
+      const body = at >= 0 ? raw.subarray(0, at) : raw;
+      const status = Number(at >= 0 ? raw.subarray(at + marker.length).toString("utf8").trim() : 0);
+      resolve({
+        status: Number.isFinite(status) && status > 0 ? status : 502,
+        body: new Uint8Array(body),
+      });
+    });
+    child.stdin.end();
+  });
+}
+
 function parsePayments(raw: unknown): StorefrontPayments {
   const settings = asRecord(raw);
   const payments = asRecord(settings.payments);
@@ -351,6 +667,33 @@ function parsePayments(raw: unknown): StorefrontPayments {
   };
 }
 
+function mapEmbedFromSettings(raw: unknown): string | null {
+  let value = raw;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  const settings = asRecord(value);
+  const mapUrl = String(settings.map_url || "").trim();
+  const fromUrl = mapUrl ? googleMapsEmbedSrc(mapUrl) : null;
+  if (fromUrl) return fromUrl;
+  const stored = String(settings.map_embed || "").trim();
+  return stored ? googleMapsEmbedSrc(stored) : null;
+}
+
+export async function fetchWhatsappHref(): Promise<string | null> {
+  const rows = await getJson<Array<{ whatsapp?: string | null }>>("/items/tenants", {
+    "filter[slug][_eq]": TENANT_SLUG,
+    fields: "whatsapp",
+    limit: "1",
+  });
+  const digits = String(rows?.[0]?.whatsapp || "").replace(/\D/g, "");
+  return digits.length >= 8 ? `https://wa.me/${digits}` : null;
+}
+
 export async function fetchStorefrontContact(): Promise<StorefrontContact> {
   const [categories, welcomeVideo] = await Promise.all([
     fetchPublishedCategories().catch(() => [] as Category[]),
@@ -395,10 +738,12 @@ export async function fetchStorefrontContact(): Promise<StorefrontContact> {
         schema = null;
       }
     }
-    const links =
+    const schemaRecord =
       schema && typeof schema === "object" && !Array.isArray(schema)
-        ? (schema as { social_links?: unknown }).social_links
+        ? (schema as { social_links?: unknown; faqs?: unknown })
         : null;
+    const links = schemaRecord?.social_links ?? null;
+    const faqs = parseStoreFaqs(schemaRecord?.faqs);
     const social: StoreSocialLink[] = [];
     if (links && typeof links === "object" && !Array.isArray(links)) {
       const record = links as Record<string, unknown>;
@@ -422,38 +767,28 @@ export async function fetchStorefrontContact(): Promise<StorefrontContact> {
       whatsapp: text(row.whatsapp),
       whatsappHref: digits.length >= 8 ? `https://wa.me/${digits}` : null,
       address: text(row.address),
+      mapEmbed: mapEmbedFromSettings(row.settings),
       hours: text(row.hours),
+      faqs,
       social,
       categories,
       welcomeVideo,
       payments: parsePayments(row.settings),
+      technicalSheet: parseTechnicalSheet(row.settings),
     };
   } catch {
     return { ...EMPTY_STOREFRONT, categories, welcomeVideo };
   }
 }
 
-export function productImageUrl(product: Product): string | null {
+export function productImageUrl(product: Product, width: 480 | 800 | 1200 = 800): string | null {
   const first = product.images?.[0]?.directus_files_id;
   if (!first) return null;
   const id = typeof first === "string" ? first : first.id;
   if (!id) return null;
-  // fit=contain pads with black unless Sharp gets an explicit background via
-  // `transforms`. Query `background=` is ignored on this Directus.
-  const transforms = encodeURIComponent(
-    JSON.stringify([
-      [
-        "resize",
-        {
-          width: 1200,
-          height: 1200,
-          fit: "contain",
-          background: "#ffffff",
-        },
-      ],
-    ]),
-  );
-  return `${DIRECTUS_URL}/assets/${id}?transforms=${transforms}&quality=85`;
+  // Same-origin and resized here. Directus transforms write a second copy at
+  // the R2 root, so the original file stays untouched.
+  return `/media/${id}?w=${width}`;
 }
 
 export function datasheetFileIds(product: Product): string[] {
@@ -465,7 +800,50 @@ export function datasheetFileIds(product: Product): string[] {
 }
 
 export function datasheetAssetUrl(fileId: string): string {
-  return `${DIRECTUS_URL}/assets/${fileId}`;
+  return `/media/${fileId}`;
+}
+
+const MEDIA_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function imageResponse(upstream: Response): Response {
+  const type = upstream.headers.get("content-type") || "";
+  if (!upstream.ok || !type.startsWith("image/")) {
+    return new Response(null, { status: upstream.ok ? 502 : upstream.status });
+  }
+  const out = new Headers();
+  out.set("content-type", type);
+  out.set("cache-control", "public, max-age=86400");
+  const length = upstream.headers.get("content-length");
+  if (length) out.set("content-length", length);
+  return new Response(upstream.body, { status: 200, headers: out });
+}
+
+export async function fetchStorefrontAsset(fileId: string, width = 0): Promise<Response> {
+  if (!MEDIA_ID.test(fileId)) return new Response(null, { status: 404 });
+  const headers: Record<string, string> = {
+    Accept: "image/avif,image/webp,image/*,*/*",
+    "User-Agent": BROWSER_UA,
+  };
+  const token = serverDirectusToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const url = `${DIRECTUS_URL}/assets/${fileId}`;
+  const resize = width === 480 || width === 800 || width === 1200;
+  if (resize) {
+    const resized = await fetch(url, {
+      headers,
+      cf: {
+        image: {
+          width,
+          quality: 82,
+          fit: "scale-down",
+          format: "webp",
+        },
+      },
+    } as RequestInit);
+    const type = resized.headers.get("content-type") || "";
+    if (resized.ok && type.startsWith("image/")) return imageResponse(resized);
+  }
+  return imageResponse(await fetch(url, { headers }));
 }
 
 export function formatPrice(
