@@ -1,6 +1,18 @@
 User-agent: Googlebot
 Allow: /
 
+User-agent: Google-Extended
+Allow: /
+Disallow: /cart
+
+User-agent: GoogleOther
+Allow: /
+Disallow: /cart
+
+User-agent: Google-CloudVertexBot
+Allow: /
+Disallow: /cart
+
 User-agent: Bingbot
 Allow: /
 
@@ -13,6 +25,5 @@ Allow: /
 User-agent: *
 Allow: /
 Disallow: /cart
-Crawl-delay: 10
 
 Sitemap: https://redex.ec/sitemap.xml
