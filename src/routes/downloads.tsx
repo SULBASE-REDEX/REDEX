@@ -98,7 +98,7 @@ function DownloadsPage() {
                     href={doc.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
+                    className="text-lg font-medium uppercase text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
                   >
                     {doc.title}
                   </a>
