@@ -86,40 +86,41 @@ const promises = [
 ];
 
 const featuredCategories: {
-  title: string;
+  categoryId: string;
+  fallbackTitle: string;
   body: string;
-  button: string;
-  categoria: "tuberia" | "conexiones" | "accesorios-roscados" | "llaves" | null;
-  pick: (product: Product) => boolean;
+  fallbackButton: string;
+  fallbackSlug: string;
+  filter?: (product: Product) => boolean;
 }[] = [
   {
-    title: "Tuberías de Termofusión PN25",
+    categoryId: "1f606e32-49b9-45f2-9435-477e7a19a1bd",
+    fallbackTitle: "Tuberías de Termofusión PN25",
     body: "Tuberías de alta resistencia para conducción de agua fría y caliente a alta presión.",
-    button: "Ver Tuberías",
-    categoria: "tuberia",
-    pick: (product) => product.category?.slug === "tuberia",
+    fallbackButton: "Ver Tuberías",
+    fallbackSlug: "tuberia",
   },
   {
-    title: "Accesorios y Conexiones PPR / Termofusión",
+    categoryId: "4c69d7bc-65e7-4cc9-ba5d-51aca3e964cb",
+    fallbackTitle: "Accesorios y Conexiones PPR / Termofusión",
     body: "Codos (90° y 45°), tees, uniones, reducciones y tapones diseñados para acople térmico perfecto.",
-    button: "Ver Conexiones",
-    categoria: "conexiones",
-    pick: (product) =>
-      product.category?.slug === "conexiones" && !/rosca/i.test(product.name),
+    fallbackButton: "Ver Conexiones",
+    fallbackSlug: "conexiones",
+    filter: (product) => !/rosca/i.test(product.name),
   },
   {
-    title: "Accesorios con Inserto Metálico (Roscados)",
+    categoryId: "36f41792-5990-4db7-beb1-66901a4aa0d1",
+    fallbackTitle: "Accesorios Insertos",
     body: "Uniones, codos y tees con rosca macho/hembra en latón de alta calidad para transición a grifería y equipos.",
-    button: "Ver Accesorios Roscados",
-    categoria: "accesorios-roscados",
-    pick: (product) => product.category?.slug === "accesorios-roscados",
+    fallbackButton: "Ver Accesorios Insertos",
+    fallbackSlug: "accesorios-insertos",
   },
   {
-    title: "Válvulas y Llaves de Paso de Termofusión",
+    categoryId: "cb6dc49e-bc92-4578-b18a-2433365cb5d3",
+    fallbackTitle: "Válvulas y Llaves de Paso de Termofusión",
     body: "Válvulas de empotrar, esféricas y de paso corrido integrables directamente al sistema termofusionado.",
-    button: "Ver Válvulas",
-    categoria: "llaves",
-    pick: (product) => product.category?.slug === "llaves",
+    fallbackButton: "Ver Llaves",
+    fallbackSlug: "llaves",
   },
 ];
 
@@ -195,7 +196,21 @@ function Index() {
   const subtitle =
     "Soluciones de alta confiabilidad para agua potable en construcción, remodelación, edificaciones, proyectos y ferreterías, con resistencia de hasta 95 °C y respaldo técnico en todo el país.";
   const { products } = Route.useLoaderData();
-  const { whatsappHref, faqs } = useStorefront();
+  const { whatsappHref, faqs, categories } = useStorefront();
+  const featured = featuredCategories.map((item) => {
+    const category = categories.find((c) => c.id === item.categoryId);
+    const title = category?.name || item.fallbackTitle;
+    const button = category ? `Ver ${category.name}` : item.fallbackButton;
+    const categoria = category?.slug || item.fallbackSlug;
+    return {
+      ...item,
+      title,
+      button,
+      categoria,
+      pick: (product: Product) =>
+        product.category?.id === item.categoryId && (!item.filter || item.filter(product)),
+    };
+  });
   const quoteHref = whatsappHref ? whatsappConsultPath("tubería y accesorios PN25") : null;
   const volumeHref = whatsappHref ? whatsappConsultPath("lista de precios por volumen") : null;
   return (
@@ -319,7 +334,7 @@ function Index() {
             </h2>
           </RiseIn>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredCategories.map((item, i) => {
+            {featured.map((item, i) => {
               const product = products.find(item.pick);
               const image = product ? productImageUrl(product) : null;
               return (
