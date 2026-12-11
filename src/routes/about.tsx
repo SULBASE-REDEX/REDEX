@@ -60,18 +60,21 @@ function AboutPage() {
             </RiseIn>
             <RiseIn delay={riseStagger(1)} className="mt-8 space-y-6 text-lg leading-relaxed text-muted-foreground">
               <p>
-                En <strong className="font-bold text-[#193454]">REDEX</strong> somos proveedores
-                especializados en{" "}
+                En <strong className="font-bold text-[#193454]">REDEX</strong> somos especialistas
+                en{" "}
                 <strong className="font-bold text-[#193454]">
-                  sistemas de tuberías, conexiones y accesorios de termofusión en clase PN25
-                </strong>. Suministramos al mercado ecuatoriano soluciones de alta ingeniería para la
-                conducción segura de agua fría, agua caliente y fluidos bajo alta presión.
+                  sistemas de tuberías, conexiones y accesorios de termofusión en clase PN25 en
+                  Ecuador
+                </strong>
+                . Trabajamos con tubería tricapa de alta resistencia (hasta 95 °C) orientada a
+                instalaciones de agua potable, construcción nueva, remodelación, proyectos
+                residenciales, comerciales, industriales y suministro ferretero.
               </p>
               <p>
-                Entendemos que en la edificación e infraestructura no hay margen para las fugas. Por
-                eso, comercializamos productos que garantizan fusiones sólidas, máxima durabilidad y
-                cumplimiento con los estándares técnicos requeridos por constructores, ingenieros e
-                instaladores en todo el Ecuador.
+                Nuestra propuesta se apoya en características técnicas de alto desempeño —similares
+                a los estándares exigidos en edificaciones de gran altura y desarrollos urbanos de
+                vanguardia a nivel internacional—, respaldadas por pruebas físicas de resistencia,
+                asesoría práctica y disponibilidad en el mercado ecuatoriano.
               </p>
             </RiseIn>
           </div>

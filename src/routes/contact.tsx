@@ -7,7 +7,6 @@ import { SocialIcons } from "@/components/wefa/StoreLinks";
 import logoRedex from "@/assets/logo-redex.webp";
 import heroContact from "@/assets/hero-contact.jpg";
 import { useStorefront } from "@/lib/storefront";
-import { whatsappConsultPath } from "@/lib/whatsapp-message";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -46,18 +45,11 @@ function ContactPage() {
     (address
       ? `https://maps.google.com/maps?q=${encodeURIComponent(address)}&hl=es&z=16&output=embed`
       : "");
-  const phones = [
-    store.phone
-      ? { key: "phone", text: formatPhone(store.phone), href: `tel:${store.phone.replace(/\s/g, "")}` }
-      : null,
-    store.whatsapp && store.whatsapp !== store.phone
-      ? {
-          key: "whatsapp",
-          text: formatPhone(store.whatsapp),
-          href: whatsappConsultPath("consulta general"),
-        }
-      : null,
-  ].filter((item): item is { key: string; text: string; href: string } => Boolean(item));
+  const commercialPhone = "0981118886";
+  const commercialEmail = "ventas@redex.ec";
+  const coverage =
+    "Ecuador — Atención y logística con referencia en Riobamba, Ambato y Quito (El Condado / Chillogallo) y envíos nacionales.";
+  const whatsappDirect = "https://wa.me/593981118886";
 
   return (
     <div className="min-h-screen bg-white">
@@ -107,44 +99,49 @@ function ContactPage() {
 
               <div className="mt-16 grid gap-y-14 sm:grid-cols-2 sm:gap-x-10">
                 <div className="text-center">
-                  <h2 className="text-lg font-bold text-primary">Dirección</h2>
+                  <h2 className="text-lg font-bold text-primary">Cobertura / Presencia</h2>
+                  <p className="mt-3 text-[15px] leading-relaxed text-neutral-600">{coverage}</p>
                   {address ? (
-                    <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-neutral-600">
-                      {address}
-                    </p>
+                    <p className="mt-2 whitespace-pre-line text-sm text-neutral-500">{address}</p>
                   ) : null}
                 </div>
 
                 <div className="text-center">
-                  <h2 className="text-lg font-bold text-primary">E-Mail</h2>
-                  {store.email ? (
+                  <h2 className="text-lg font-bold text-primary">Correo</h2>
+                  <a
+                    href={`mailto:${commercialEmail}`}
+                    className="mt-3 inline-block text-[15px] text-neutral-600 transition-colors hover:text-primary"
+                  >
+                    {commercialEmail}
+                  </a>
+                </div>
+
+                <div className="text-center">
+                  <h2 className="text-lg font-bold text-primary">Teléfono / WhatsApp</h2>
+                  <div className="mt-3 flex flex-col items-center gap-2">
                     <a
-                      href={`mailto:${store.email}`}
-                      className="mt-3 inline-block text-[15px] text-neutral-600 transition-colors hover:text-primary"
+                      href={`tel:+593${commercialPhone.slice(1)}`}
+                      className="text-[15px] font-medium text-neutral-700 transition-colors hover:text-primary"
                     >
-                      {store.email}
+                      {commercialPhone} ({formatPhone(commercialPhone)})
                     </a>
-                  ) : null}
-                </div>
-
-                <div className="text-center">
-                  <h2 className="text-lg font-bold text-primary">Contacto</h2>
-                  {phones.length ? (
-                    <div className="mt-3 space-y-1">
-                      {phones.map((phone) => (
-                        <a
-                          key={phone.key}
-                          href={phone.href}
-                          className="block text-[15px] text-neutral-600 transition-colors hover:text-primary"
-                          {...(phone.key === "whatsapp"
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                        >
-                          {phone.text}
-                        </a>
-                      ))}
+                    <div className="mt-1 flex flex-wrap justify-center gap-2">
+                      <a
+                        href={whatsappDirect}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-dark"
+                      >
+                        Escribir por WhatsApp
+                      </a>
+                      <a
+                        href={`tel:+593${commercialPhone.slice(1)}`}
+                        className="rounded-full border border-primary px-4 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      >
+                        Llamar ahora
+                      </a>
                     </div>
-                  ) : null}
+                  </div>
                 </div>
 
                 {store.hours ? (
@@ -156,14 +153,14 @@ function ContactPage() {
                   </div>
                 ) : null}
 
-                <div className="text-center">
-                  <h2 className="text-lg font-bold text-primary">Síguenos</h2>
-                  {store.social.length ? (
+                {store.social.length ? (
+                  <div className="text-center">
+                    <h2 className="text-lg font-bold text-primary">Síguenos</h2>
                     <div className="mt-4 flex justify-center">
                       <SocialIcons links={store.social} />
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

@@ -6,9 +6,9 @@ import { Footer } from "@/components/wefa/Footer";
 import { PageHero } from "@/components/wefa/PageHero";
 import { RiseIn, riseStagger } from "@/components/wefa/RiseIn";
 import { loadCatalog } from "@/lib/catalog";
-import { datasheetAssetUrl, datasheetFileIds, type Product } from "@/lib/directus";
+import { type Product } from "@/lib/directus";
 import { useStorefront } from "@/lib/storefront";
-import heroDownloads from "@/assets/downloads.webp";
+import heroDownloads from "@/assets/hero-solutions.webp";
 
 type DatasheetLink = {
   productId: string;
@@ -27,21 +27,19 @@ function datasheetGroups(products: Product[]): DatasheetGroup[] {
 
   for (const product of products) {
     if (product.datasheet_enabled === false) continue;
-    const fileIds = datasheetFileIds(product);
-    if (fileIds.length === 0) continue;
+    const pdfUrl =
+      product.datasheet_url && /^https?:\/\//i.test(product.datasheet_url.trim())
+        ? product.datasheet_url.trim()
+        : null;
+    if (!pdfUrl) continue;
 
     const category = product.category?.name?.trim() || "Otros";
     const links = byCategory.get(category) ?? [];
-    fileIds.forEach((id, index) => {
-      links.push({
-        productId: product.id,
-        name: product.name,
-        href: datasheetAssetUrl(id),
-        label:
-          fileIds.length > 1
-            ? `${product.name} — ficha ${index + 1}`
-            : product.name,
-      });
+    links.push({
+      productId: product.id,
+      name: product.name,
+      href: pdfUrl,
+      label: `${product.name} (PDF)`,
     });
     byCategory.set(category, links);
   }
@@ -79,7 +77,7 @@ export const Route = createFileRoute("/downloads")({
 function DownloadsPage() {
   const { products } = Route.useLoaderData();
   const sheet = useStorefront().technicalSheet;
-  const groups = sheet ? [] : datasheetGroups(products);
+  const groups = datasheetGroups(products);
 
   return (
     <div className="min-h-screen bg-background">
@@ -87,32 +85,25 @@ function DownloadsPage() {
       <PageHero eyebrow="REDEX" title="Descargas" image={heroDownloads} alt="" />
 
       <main className="mx-auto w-full max-w-[1100px] px-5 pb-24 pt-12 lg:px-10">
-        <RiseIn>
-          <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            {sheet
-              ? "La ficha técnica de REDEX, en un solo documento."
-              : "Enlaces a las fichas técnicas de los productos que tienen foto publicada. Cada enlace abre la imagen de la ficha."}
-          </p>
-        </RiseIn>
-
         {sheet ? (
           <RiseIn className="mt-14">
-            <a
-              href={sheet.href}
-              target="_blank"
-              rel="noreferrer"
-              className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
-            >
-              {sheet.title}
-            </a>
+            <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
+              Catálogo y ficha general
+            </h2>
+            <div className="mt-5">
+              <a
+                href={sheet.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
+              >
+                {sheet.title}
+              </a>
+            </div>
           </RiseIn>
-        ) : groups.length === 0 ? (
-          <RiseIn className="mt-14">
-            <p className="text-muted-foreground">
-              Todavía no hay fichas técnicas con foto publicadas.
-            </p>
-          </RiseIn>
-        ) : (
+        ) : null}
+
+        {groups.length > 0 ? (
           <div className="mt-14 space-y-14">
             {groups.map((group, i) => (
               <RiseIn key={group.category} delay={riseStagger(i, 80, 8)}>
@@ -138,7 +129,13 @@ function DownloadsPage() {
               </RiseIn>
             ))}
           </div>
-        )}
+        ) : !sheet ? (
+          <RiseIn className="mt-14">
+            <p className="text-muted-foreground">
+              Todavía no hay fichas técnicas en PDF publicadas.
+            </p>
+          </RiseIn>
+        ) : null}
       </main>
 
       <Footer />

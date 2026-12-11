@@ -12,8 +12,8 @@ export function Footer() {
         <div className="max-w-sm space-y-3">
           <Logo />
           <p className="text-base leading-relaxed text-black">
-            Proveedores especializados en sistemas de tuberías, conexiones y accesorios de
-            termofusión en clase PN25.
+            Especialistas en sistemas de tuberías, conexiones y accesorios de termofusión PN25
+            tricapa (hasta 95 °C) en Ecuador.
           </p>
         </div>
 
@@ -47,8 +47,14 @@ export function Footer() {
 
         <SocialIcons links={social} />
       </div>
-      <div className="mx-auto mt-10 max-w-[1600px] border-t border-border px-5 pt-5 lg:px-10">
-        <p className="text-left text-sm text-black">© REDEX Cía. Ltda. Derechos Reservados.</p>
+      <div className="mx-auto mt-10 max-w-[1600px] space-y-2 border-t border-border px-5 pt-5 lg:px-10">
+        <p className="text-left text-sm text-black">
+          © REDEX Cía. Ltda. · RUC 0602686552 · Todos los derechos reservados.
+        </p>
+        <p className="text-left text-sm text-black">
+          REDEX y 3E son marcas registradas de Redex Internacional. Queda prohibido el uso de su
+          marca y logotipo sin autorización expresa de la empresa.
+        </p>
       </div>
     </footer>
   );

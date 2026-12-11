@@ -843,7 +843,12 @@ export async function fetchStorefrontAsset(fileId: string, width = 0): Promise<R
     const type = resized.headers.get("content-type") || "";
     if (resized.ok && type.startsWith("image/")) return imageResponse(resized);
   }
-  return imageResponse(await fetch(url, { headers }));
+  const direct = await fetch(url, { headers });
+  if (!direct.ok && import.meta.env.DEV) {
+    const fallbackUrl = `https://redex.ec/media/${fileId}${resize ? `?w=${width}` : ""}`;
+    return Response.redirect(fallbackUrl, 302);
+  }
+  return imageResponse(direct);
 }
 
 export function formatPrice(

@@ -21,7 +21,7 @@ const sections: { title: string; blocks: (string | string[])[] }[] = [
   {
     title: "1. Introducción",
     blocks: [
-      "REDEX, empresa ecuatoriana dedicada a sistemas de tuberías, conexiones y accesorios de termofusión PN25, reconoce la importancia de proteger la privacidad y los datos personales de sus usuarios, clientes, proveedores y visitantes de su sitio web www.redex.ec.",
+      "REDEX (RUC 0602686552), empresa ecuatoriana dedicada a sistemas de tuberías, conexiones y accesorios de termofusión PN25 tricapa, reconoce la importancia de proteger la privacidad y los datos personales de sus usuarios, clientes, proveedores y visitantes de su sitio web www.redex.ec.",
       "La presente Política de Privacidad establece los términos en los que se recopila, utiliza, almacena y protege la información personal, en cumplimiento de la normativa vigente en la República del Ecuador, especialmente la Ley Orgánica de Protección de Datos Personales (LOPDP), la cual regula el tratamiento de datos personales y garantiza su uso adecuado.",
     ],
   },
@@ -29,7 +29,7 @@ const sections: { title: string; blocks: (string | string[])[] }[] = [
     title: "2. Responsable del tratamiento de datos",
     blocks: [
       "En cumplimiento de la Ley Orgánica de Protección de Datos Personales del Ecuador, REDEX informa que los datos personales que los usuarios compartan a través de esta página web, redes sociales, formularios, mensajes privados o cualquier otro medio digital serán tratados de forma confidencial y utilizados únicamente para fines informativos, comerciales, administrativos o para el contacto relacionado con nuestros productos y servicios.",
-      "El titular de los datos podrá ejercer en cualquier momento sus derechos de acceso, rectificación, actualización, eliminación, oposición y portabilidad, mediante el envío de una solicitud al correo electrónico: contacto@redex.ec.",
+      "El titular de los datos podrá ejercer en cualquier momento sus derechos de acceso, rectificación, actualización, eliminación, oposición y portabilidad, mediante el envío de una solicitud al correo electrónico: ventas@redex.ec.",
       "REDEX no compartirá información personal con terceros sin el consentimiento del titular, salvo en los casos previstos por la ley o cuando exista obligación legal. Al interactuar con nuestros canales digitales, el usuario declara haber leído y aceptado el presente aviso de protección de datos.",
     ],
   },
@@ -100,7 +100,7 @@ const sections: { title: string; blocks: (string | string[])[] }[] = [
         "Retirar su consentimiento en cualquier momento",
       ],
       "Estos derechos están garantizados por la legislación ecuatoriana en materia de protección de datos personales.",
-      "Para ejercer estos derechos, el usuario puede enviar una solicitud al correo electrónico contacto@redex.ec.",
+      "Para ejercer estos derechos, el usuario puede enviar una solicitud al correo electrónico ventas@redex.ec.",
     ],
   },
   {

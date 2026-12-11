@@ -28,30 +28,30 @@ export const Route = createFileRoute("/applications")({
 
 const fields = [
   {
-    title: "Residencial y Edificios",
-    body: "Distribución de agua potable fría y caliente en casas, departamentos y torres, sin riesgo de fisuras o fugas tras muros.",
+    title: "Agua Potable, Construcción y Remodelación",
+    body: "Redes de conducción de agua fría y caliente para viviendas, ampliaciones, reformas y obras que exigen uniones homogéneas por termofusión y alta durabilidad.",
     image: residentialPipesImg,
-    alt: "Tuberías de agua fría y caliente en un baño de edificio residencial",
+    alt: "Tuberías de agua fría y caliente en obra residencial y remodelación",
     imagePosition: "object-[22%_center]",
   },
   {
-    title: "Agua Caliente y Solar",
-    body: "Resistencia a altas temperaturas continuas en calentadores y sistemas solares, sin deformación ni pérdida de presión.",
-    image: solarImg,
-    alt: "Calentadores solares y tanques de agua caliente en una azotea",
-  },
-  {
-    title: "Comercial e Industrial",
-    body: "Instalaciones en hoteles, hospitales, plantas y complejos donde la continuidad del servicio y la presión constante son fundamentales.",
+    title: "Edificios y Proyectos Exigentes",
+    body: "Sistemas PN25 tricapa (hasta 95 °C) pensados para proyectos que requieren estabilidad térmica, resistencia a presión y continuidad operativa.",
     image: commercialImg,
-    alt: "Red de tubería azul en instalación industrial con válvulas y medidores de flujo",
+    alt: "Red de tubería PN25 en proyecto comercial y edificación exigente",
     imagePosition: "object-[15%_center]",
   },
   {
     title: "Distribución Ferretera",
-    body: "Soluciones en empaque y volumen para locales comerciales y distribuidores de materiales de construcción.",
+    body: "Abastecimiento por volumen, variedad de medidas, conexiones, llaves/válvulas, herramientas y máquinas de termofusión para ferreterías y puntos de venta en Ecuador.",
     image: wholesaleImg,
-    alt: "Bodega con tubería y accesorios empacados para distribución al por mayor",
+    alt: "Bodega con tubería, accesorios y herramientas de termofusión para ferreterías en Ecuador",
+  },
+  {
+    title: "Agua Caliente, Solar e Industrial",
+    body: "Conducción confiable en sistemas de agua caliente, calentamiento solar y procesos exigentes donde el desempeño térmico es determinante.",
+    image: solarImg,
+    alt: "Calentadores solares y sistemas de agua caliente",
   },
 ];
 

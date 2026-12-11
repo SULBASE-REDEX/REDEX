@@ -22,17 +22,20 @@ import fusionImg from "@/assets/termofusion-obra.webp";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
+      { title: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 Tricapa en Ecuador" },
       {
         name: "description",
         content:
-          "REDEX provee tubería y accesorios de PP-R para instalaciones de agua en edificaciones.",
+          "Soluciones de alta confiabilidad en tubería y accesorios de termofusión PN25 tricapa (hasta 95 °C) para agua potable, construcción, remodelación, proyectos y ferreterías en Ecuador.",
       },
-      { property: "og:title", content: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance" },
+      {
+        property: "og:title",
+        content: "REDEX – Sistemas de Tuberías y Accesorios de Termofusión PN25 Tricapa en Ecuador",
+      },
       {
         property: "og:description",
         content:
-          "Tubería y accesorios de PP-R para agua fría, agua caliente e instalaciones sanitarias.",
+          "Soluciones de alta confiabilidad para agua potable en construcción, remodelación, edificaciones, proyectos y ferreterías, con resistencia de hasta 95 °C y respaldo técnico en todo el país.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -66,19 +69,19 @@ const cardButton =
 
 const promises = [
   {
-    icon: Truck,
-    title: "Entrega a nivel nacional",
-    body: "Tubería y accesorios PN25 llegan a tu obra en cualquier ciudad del Ecuador.",
+    icon: ShieldCheck,
+    title: "Ingeniería PN25 tricapa hasta 95 °C",
+    body: "Diseñada para conducción segura de agua potable fría y caliente bajo exigencia térmica y de presión, siguiendo estándares técnicos utilizados en edificaciones modernas y de gran altura en mercados desarrollados.",
   },
   {
-    icon: ShieldCheck,
-    title: "Fusión perfecta, cero fugas",
-    body: "Máxima resistencia para redes de agua fría, agua caliente e instalaciones industriales.",
+    icon: Truck,
+    title: "Cobertura y logística en Ecuador",
+    body: "Abastecimiento a ferreterías, constructores y obras con presencia y coordinación en ciudades como Riobamba, Ambato y Quito (El Condado y Chillogallo) y envíos a nivel nacional.",
   },
   {
     icon: Wrench,
-    title: "Asesoría hasta la fusión en obra",
-    body: "Acompañamiento técnico en cada proyecto, desde la elección de la medida hasta la unión en sitio.",
+    title: "Respaldo técnico y pruebas reales",
+    body: "Acompañamiento en selección y fusión, capacitación en campo y validación de resistencia para uniones duraderas sin fugas.",
   },
 ];
 
@@ -188,7 +191,9 @@ function PillLink({
 }
 
 function Index() {
-  const line = "Sistemas de Tuberías y Accesorios de Termofusión PN25 de Alta Performance";
+  const line = "Sistemas de Tuberías y Accesorios de Termofusión PN25 Tricapa en Ecuador";
+  const subtitle =
+    "Soluciones de alta confiabilidad para agua potable en construcción, remodelación, edificaciones, proyectos y ferreterías, con resistencia de hasta 95 °C y respaldo técnico en todo el país.";
   const { products } = Route.useLoaderData();
   const { whatsappHref, faqs } = useStorefront();
   const quoteHref = whatsappHref ? whatsappConsultPath("tubería y accesorios PN25") : null;
@@ -201,7 +206,7 @@ function Index() {
       <section className="relative flex min-h-[78vh] items-center justify-center overflow-hidden bg-background">
         <img
           src={heroImg}
-          alt="Tuberías y accesorios de termofusión PN25"
+          alt="Tuberías y accesorios de termofusión PN25 tricapa en Ecuador"
           width={1920}
           height={652}
           className="absolute inset-0 h-full w-full object-cover object-center sm:object-contain"
@@ -213,6 +218,19 @@ function Index() {
               {line}
             </span>
           </h1>
+          <p className="hero-rise mx-auto mt-5 max-w-3xl rounded-md bg-background/90 px-5 py-3 text-sm font-medium leading-relaxed text-[#193454] shadow-sm sm:text-base">
+            {subtitle}
+          </p>
+          <div className="hero-rise mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <PillLink to="/products">Ver Catálogo PN25</PillLink>
+            {quoteHref ? (
+              <PillLink href={quoteHref} external>
+                Cotizar por WhatsApp / Contacto
+              </PillLink>
+            ) : (
+              <PillLink to="/contact">Cotizar por WhatsApp / Contacto</PillLink>
+            )}
+          </div>
         </div>
       </section>
       <section className="overflow-x-clip bg-background" aria-label="Entrega, garantía y asesoría">
@@ -254,11 +272,11 @@ function Index() {
               <PillLink to="/products">Ver Catálogo PN25</PillLink>
               {quoteHref ? (
                 <PillLink href={quoteHref} variant="outline" external>
-                  Solicitar Cotización
+                  Cotizar por WhatsApp / Contacto
                 </PillLink>
               ) : (
                 <PillLink to="/contact" variant="outline">
-                  Solicitar Cotización
+                  Cotizar por WhatsApp / Contacto
                 </PillLink>
               )}
             </RiseIn>
