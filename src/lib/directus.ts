@@ -405,6 +405,7 @@ export type StorefrontContact = {
   welcomeVideo: StorefrontVideo | null;
   payments: StorefrontPayments;
   technicalSheet: TechnicalSheet | null;
+  documents: TechnicalSheet[];
 };
 
 export const EMPTY_PAYMENTS: StorefrontPayments = {
@@ -430,6 +431,7 @@ export const EMPTY_STOREFRONT: StorefrontContact = {
   welcomeVideo: null,
   payments: EMPTY_PAYMENTS,
   technicalSheet: null,
+  documents: [],
 };
 
 const STORE_NETWORKS = [
@@ -513,29 +515,41 @@ function asRecord(raw: unknown): Record<string, unknown> {
   return {};
 }
 
-function parseTechnicalSheet(raw: unknown): TechnicalSheet | null {
+function parseDocuments(raw: unknown): TechnicalSheet[] {
   const list = asRecord(raw).documents;
-  if (!Array.isArray(list) || !list.length) return null;
-  const item = asRecord(list[0]);
-  const fileId = String(item.file_id || "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(fileId)) return null;
-  const title = String(item.title || "").trim() || "Catálogo";
-  return { title, href: "/catalogo" };
+  if (!Array.isArray(list) || !list.length) return [];
+  const docs: TechnicalSheet[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const item = asRecord(list[i]);
+    const fileId = String(item.file_id || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(fileId)) continue;
+    const title = String(item.title || "").trim() || (i === 0 ? "Catálogo" : "Documento");
+    docs.push({ title, href: i === 0 ? "/catalogo" : `/documentos/${fileId}` });
+  }
+  return docs;
 }
 
-function catalogFile(raw: unknown): { id: string; filename: string } | null {
+function parseTechnicalSheet(raw: unknown): TechnicalSheet | null {
+  return parseDocuments(raw)[0] ?? null;
+}
+
+function catalogFile(raw: unknown, wantedId?: string): { id: string; filename: string } | null {
   const list = asRecord(raw).documents;
   if (!Array.isArray(list) || !list.length) return null;
-  const item = asRecord(list[0]);
+  const entry = wantedId
+    ? list.find((row) => String(asRecord(row).file_id || "").trim().toLowerCase() === wantedId.toLowerCase())
+    : list[0];
+  if (!entry) return null;
+  const item = asRecord(entry);
   const id = String(item.file_id || "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const rawName = String(item.filename || "catalogo-redex.pdf").trim();
-  const filename = rawName.replace(/[^\w.\-]+/g, "") || "catalogo-redex.pdf";
+  const rawName = String(item.filename || "documento-redex.pdf").trim();
+  const filename = rawName.replace(/[^\w.\-]+/g, "") || "documento-redex.pdf";
   return { id, filename: filename.toLowerCase().endsWith(".pdf") ? filename : `${filename}.pdf` };
 }
 
 /** Same-origin PDF so the browser opens it in its own viewer. */
-export async function openCatalogPdf(): Promise<Response> {
+export async function openCatalogPdf(fileId?: string): Promise<Response> {
   let file: { id: string; filename: string } | null = null;
   try {
     const rows = await getJson<Array<{ settings?: unknown }>>("/items/tenants", {
@@ -543,12 +557,12 @@ export async function openCatalogPdf(): Promise<Response> {
       fields: "settings",
       limit: "1",
     });
-    file = catalogFile(rows?.[0]?.settings);
+    file = catalogFile(rows?.[0]?.settings, fileId);
   } catch {
     file = null;
   }
   if (!file) {
-    return new Response("No hay catálogo publicado.", {
+    return new Response("No hay documento publicado.", {
       status: 404,
       headers: { "content-type": "text/plain; charset=utf-8" },
     });
@@ -775,6 +789,7 @@ export async function fetchStorefrontContact(): Promise<StorefrontContact> {
       welcomeVideo,
       payments: parsePayments(row.settings),
       technicalSheet: parseTechnicalSheet(row.settings),
+      documents: parseDocuments(row.settings),
     };
   } catch {
     return { ...EMPTY_STOREFRONT, categories, welcomeVideo };

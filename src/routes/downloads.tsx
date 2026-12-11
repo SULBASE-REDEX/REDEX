@@ -76,7 +76,8 @@ export const Route = createFileRoute("/downloads")({
 
 function DownloadsPage() {
   const { products } = Route.useLoaderData();
-  const sheet = useStorefront().technicalSheet;
+  const { documents, technicalSheet } = useStorefront();
+  const docs = documents.length ? documents : technicalSheet ? [technicalSheet] : [];
   const groups = datasheetGroups(products);
 
   return (
@@ -85,21 +86,25 @@ function DownloadsPage() {
       <PageHero eyebrow="REDEX" title="Descargas" image={heroDownloads} alt="" />
 
       <main className="mx-auto w-full max-w-[1100px] px-5 pb-24 pt-12 lg:px-10">
-        {sheet ? (
+        {docs.length > 0 ? (
           <RiseIn className="mt-14">
             <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
-              Catálogo y ficha general
+              Documentos y fichas
             </h2>
-            <div className="mt-5">
-              <a
-                href={sheet.href}
-                target="_blank"
-                rel="noreferrer"
-                className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
-              >
-                {sheet.title}
-              </a>
-            </div>
+            <ul className="mt-5 space-y-3">
+              {docs.map((doc) => (
+                <li key={doc.href}>
+                  <a
+                    href={doc.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-lg font-medium text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
+                  >
+                    {doc.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </RiseIn>
         ) : null}
 
@@ -129,7 +134,7 @@ function DownloadsPage() {
               </RiseIn>
             ))}
           </div>
-        ) : !sheet ? (
+        ) : docs.length === 0 ? (
           <RiseIn className="mt-14">
             <p className="text-muted-foreground">
               Todavía no hay fichas técnicas en PDF publicadas.

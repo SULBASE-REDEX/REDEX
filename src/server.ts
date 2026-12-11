@@ -67,6 +67,9 @@ export default {
         return await fetchStorefrontAsset(path.slice("/media/".length), width);
       }
       if (path === "/catalogo") return await openCatalogPdf();
+      if (path.startsWith("/documentos/")) {
+        return await openCatalogPdf(path.slice("/documentos/".length));
+      }
       const whatsapp = await handleWhatsappRequest(request);
       if (whatsapp) return whatsapp;
       const handler = await getServerEntry();
