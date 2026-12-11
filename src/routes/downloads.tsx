@@ -6,7 +6,7 @@ import { Footer } from "@/components/wefa/Footer";
 import { PageHero } from "@/components/wefa/PageHero";
 import { RiseIn, riseStagger } from "@/components/wefa/RiseIn";
 import { loadCatalog } from "@/lib/catalog";
-import { type Product } from "@/lib/directus";
+import { type Product, type TechnicalSheet } from "@/lib/directus";
 import { useStorefront } from "@/lib/storefront";
 import heroDownloads from "@/assets/hero-solutions.webp";
 
@@ -74,11 +74,31 @@ export const Route = createFileRoute("/downloads")({
   component: DownloadsPage,
 });
 
+const SECTION_HEADING =
+  "border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl";
+const PDF_LINK =
+  "text-base uppercase text-foreground underline-offset-4 transition-colors hover:text-primary-ink hover:underline";
+
+type DocumentGroup = { category: string; links: { key: string; href: string; label: string }[] };
+
+function documentGroups(docs: TechnicalSheet[]): DocumentGroup[] {
+  const byCategory = new Map<string, DocumentGroup["links"]>();
+  docs.forEach((doc, index) => {
+    const category = doc.category?.trim() || "Documentos";
+    const list = byCategory.get(category) ?? [];
+    list.push({ key: `doc-${index}-${doc.href}`, href: doc.href, label: doc.title });
+    byCategory.set(category, list);
+  });
+  return [...byCategory.entries()].map(([category, links]) => ({ category, links }));
+}
+
 function DownloadsPage() {
   const { products } = Route.useLoaderData();
   const { documents, technicalSheet } = useStorefront();
   const docs = documents.length ? documents : technicalSheet ? [technicalSheet] : [];
-  const groups = datasheetGroups(products);
+  const docGroups = documentGroups(docs);
+  const productGroups = datasheetGroups(products);
+  const empty = docGroups.length === 0 && productGroups.length === 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -86,61 +106,52 @@ function DownloadsPage() {
       <PageHero eyebrow="REDEX" title="Descargas" image={heroDownloads} alt="" />
 
       <main className="mx-auto w-full max-w-[1100px] px-5 pb-24 pt-12 lg:px-10">
-        {docs.length > 0 ? (
-          <RiseIn className="mt-14">
-            <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
-              Documentos y fichas
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {docs.map((doc) => (
-                <li key={doc.href}>
-                  <a
-                    href={doc.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-lg font-medium uppercase text-foreground underline-offset-4 hover:text-primary-ink hover:underline"
-                  >
-                    {doc.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </RiseIn>
-        ) : null}
+        <div className="mt-14 space-y-14">
+          {docGroups.map((group, i) => (
+            <RiseIn key={`doc-${group.category}`} delay={riseStagger(i, 80, 8)}>
+              <section>
+                <h2 className={SECTION_HEADING}>{group.category}</h2>
+                <ul className="mt-5 space-y-2">
+                  {group.links.map((link) => (
+                    <li key={link.key}>
+                      <a href={link.href} target="_blank" rel="noreferrer" className={PDF_LINK}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </RiseIn>
+          ))}
 
-        {groups.length > 0 ? (
-          <div className="mt-14 space-y-14">
-            {groups.map((group, i) => (
-              <RiseIn key={group.category} delay={riseStagger(i, 80, 8)}>
-                <section>
-                  <h2 className="border-b border-border pb-3 text-xl font-semibold uppercase tracking-[0.06em] text-primary-ink sm:text-2xl">
-                    {group.category}
-                  </h2>
-                  <ul className="mt-5 space-y-2">
-                    {group.links.map((link) => (
-                      <li key={`${link.productId}-${link.href}`}>
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-base text-foreground underline-offset-4 transition-colors hover:text-primary-ink hover:underline"
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </RiseIn>
-            ))}
-          </div>
-        ) : docs.length === 0 ? (
-          <RiseIn className="mt-14">
-            <p className="text-muted-foreground">
-              Todavía no hay fichas técnicas en PDF publicadas.
-            </p>
-          </RiseIn>
-        ) : null}
+          {productGroups.map((group, i) => (
+            <RiseIn
+              key={`product-${group.category}`}
+              delay={riseStagger(docGroups.length + i, 80, 8)}
+            >
+              <section>
+                <h2 className={SECTION_HEADING}>{group.category}</h2>
+                <ul className="mt-5 space-y-2">
+                  {group.links.map((link) => (
+                    <li key={`${link.productId}-${link.href}`}>
+                      <a href={link.href} target="_blank" rel="noreferrer" className={PDF_LINK}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </RiseIn>
+          ))}
+
+          {empty ? (
+            <RiseIn>
+              <p className="text-muted-foreground">
+                Todavía no hay fichas técnicas en PDF publicadas.
+              </p>
+            </RiseIn>
+          ) : null}
+        </div>
       </main>
 
       <Footer />

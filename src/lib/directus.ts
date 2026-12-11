@@ -365,6 +365,7 @@ export type StorefrontPayments = {
 export type TechnicalSheet = {
   title: string;
   href: string;
+  category?: string;
 };
 
 export type StoreFaq = {
@@ -524,7 +525,12 @@ function parseDocuments(raw: unknown): TechnicalSheet[] {
     const fileId = String(item.file_id || "").trim();
     if (!/^[0-9a-f-]{36}$/i.test(fileId)) continue;
     const title = String(item.title || "").trim() || (i === 0 ? "Catálogo" : "Documento");
-    docs.push({ title, href: i === 0 ? "/catalogo" : `/documentos/${fileId}` });
+    const category = String(item.category || "").trim().slice(0, 40) || "Documentos";
+    docs.push({
+      title,
+      href: i === 0 ? "/catalogo" : `/documentos/${fileId}`,
+      category,
+    });
   }
   return docs;
 }
