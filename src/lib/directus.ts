@@ -516,19 +516,36 @@ function asRecord(raw: unknown): Record<string, unknown> {
   return {};
 }
 
+function documentIsCatalog(item: Record<string, unknown>): boolean {
+  const flag = item.is_catalog;
+  return flag === true || flag === "true" || flag === 1 || flag === "1";
+}
+
 function parseDocuments(raw: unknown): TechnicalSheet[] {
   const list = asRecord(raw).documents;
   if (!Array.isArray(list) || !list.length) return [];
+  let catalogFileId: string | null = null;
+  for (const row of list) {
+    const item = asRecord(row);
+    const fileId = String(item.file_id || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(fileId)) continue;
+    if (documentIsCatalog(item)) {
+      catalogFileId = fileId;
+      break;
+    }
+  }
   const docs: TechnicalSheet[] = [];
   for (let i = 0; i < list.length; i++) {
     const item = asRecord(list[i]);
     const fileId = String(item.file_id || "").trim();
     if (!/^[0-9a-f-]{36}$/i.test(fileId)) continue;
-    const title = String(item.title || "").trim() || (i === 0 ? "Catálogo" : "Documento");
+    const title =
+      String(item.title || "").trim() ||
+      (catalogFileId && fileId === catalogFileId ? "Catálogo" : "Documento");
     const category = String(item.category || "").trim().slice(0, 40) || "Documentos";
     docs.push({
       title,
-      href: i === 0 ? "/catalogo" : `/documentos/${fileId}`,
+      href: catalogFileId && fileId === catalogFileId ? "/catalogo" : `/documentos/${fileId}`,
       category,
     });
   }
@@ -536,15 +553,28 @@ function parseDocuments(raw: unknown): TechnicalSheet[] {
 }
 
 function parseTechnicalSheet(raw: unknown): TechnicalSheet | null {
-  return parseDocuments(raw)[0] ?? null;
+  const list = asRecord(raw).documents;
+  if (!Array.isArray(list) || !list.length) return null;
+  for (const row of list) {
+    const item = asRecord(row);
+    const fileId = String(item.file_id || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(fileId) || !documentIsCatalog(item)) continue;
+    const title = String(item.title || "").trim() || "Catálogo";
+    const category = String(item.category || "").trim().slice(0, 40) || "Documentos";
+    return { title, href: "/catalogo", category };
+  }
+  return null;
 }
 
 function catalogFile(raw: unknown, wantedId?: string): { id: string; filename: string } | null {
   const list = asRecord(raw).documents;
   if (!Array.isArray(list) || !list.length) return null;
   const entry = wantedId
-    ? list.find((row) => String(asRecord(row).file_id || "").trim().toLowerCase() === wantedId.toLowerCase())
-    : list[0];
+    ? list.find(
+        (row) =>
+          String(asRecord(row).file_id || "").trim().toLowerCase() === wantedId.toLowerCase(),
+      )
+    : list.find((row) => documentIsCatalog(asRecord(row)));
   if (!entry) return null;
   const item = asRecord(entry);
   const id = String(item.file_id || "").trim();
