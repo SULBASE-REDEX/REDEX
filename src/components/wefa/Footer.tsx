@@ -49,7 +49,7 @@ export function Footer() {
       </div>
       <div className="mx-auto mt-10 max-w-[1600px] space-y-2 border-t border-border px-5 pt-5 lg:px-10">
         <p className="text-left text-sm text-black">
-          © REDEX Cía. Ltda. · RUC 0602686552 · Todos los derechos reservados.
+          Todos los derechos reservados.
         </p>
         <p className="text-left text-sm text-black">
           REDEX y 3E son marcas registradas de Redex Internacional. Queda prohibido el uso de su
